@@ -8,6 +8,10 @@ This script demonstrates a simple multi-agent system:
 
 Requires: openai>=1.0.0
 Set your OpenAI API key as the environment variable OPENAI_API_KEY.
+Optionally set OPENAI_MODEL to the chat model you want to use.
+
+This file needs a network connection and an API key, so it cannot run in the
+browser. See coordinator_scripted_agents.py for a version that does.
 """
 
 import os
@@ -16,7 +20,11 @@ import openai
 USER_TASK = "Write a Python function that takes a list of numbers and returns only the even ones. Then, write unit tests for it."
 
 # --- Agent definitions ---
-def agent_gpt(role, system_message, user_message, model="gpt-3.5-turbo"):
+# Model names change over time: set OPENAI_MODEL to any current chat model.
+DEFAULT_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+
+def agent_gpt(role, system_message, user_message, model=DEFAULT_MODEL):
+    """One agent = one LLM call with its own system message (its role)."""
     client = openai.OpenAI()  # Uses OPENAI_API_KEY from environment
     response = client.chat.completions.create(
         model=model,
@@ -40,8 +48,8 @@ def planner_agent(task):
 # 2. Coder agent writes the function
 def coder_agent(plan):
     system_message = (
-        "You are a Coder agent. Your job is to write Python code to accomplish the first step of the plan. "
-        "Return only the code, no explanation."
+        "You are a Coder agent. Your job is to write the Python function described in the plan. "
+        "Do not write the tests. Return only the code, no explanation."
     )
     return agent_gpt("Coder", system_message, plan)
 

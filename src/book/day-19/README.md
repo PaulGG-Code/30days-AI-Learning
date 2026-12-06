@@ -31,7 +31,7 @@ One of the most intuitive applications of LLMs is their ability to generate huma
 LLMs excel at understanding queries and retrieving relevant information, even from vast and unstructured text sources:
 
 *   **Enhanced Search Engines:** Improving search relevance by understanding the intent behind complex queries and providing direct answers rather than just links.
-*   **Question Answering Systems:** Building sophisticated Q&A systems that can answer factual questions, provide explanations, or summarize information from documents, often used in customer support or research.
+*   **Question Answering Systems:** Building sophisticated Q&A systems that can answer factual questions, provide explanations, or summarize information from documents, often used in customer support or research. Most of these are built with retrieval-augmented generation, explained later in this lesson.
 *   **Knowledge Base Interaction:** Allowing users to query complex knowledge bases (e.g., medical literature, legal precedents) using natural language, making specialized information more accessible.
 
 *Storytelling Element: The giant acts as a living encyclopedia, capable of instantly recalling any piece of knowledge and presenting it in a clear, concise manner, answering the explorer's deepest questions about the world.*
@@ -44,7 +44,7 @@ While we said "beyond chatbots," conversational AI remains a foundational and hi
 
 *   **Customer Service:** Powering intelligent chatbots and virtual assistants that can handle a wide range of customer inquiries, provide support, and even resolve issues, improving efficiency and customer satisfaction.
 *   **Personal Assistants:** Enhancing virtual assistants (like Siri, Alexa, Google Assistant) with more natural, context-aware, and helpful conversational abilities.
-*   **Therapy and Counseling:** Exploring the use of LLMs as supportive conversational partners in mental health applications, providing accessible and scalable support.
+*   **Therapy and Counseling:** Exploring the use of LLMs as supportive conversational partners in mental health applications, providing accessible and scalable support. This is an area of active research and real risk, and such tools are not a replacement for trained professionals.
 
 *Storytelling Element: The giant can engage in fluid, natural conversations, understanding the explorer's every query and responding with empathy and wisdom, making communication effortless.*
 
@@ -94,11 +94,27 @@ LLMs can make information more accessible:
 
 *   **Text Simplification:** Rewriting complex texts into simpler language for easier comprehension.
 *   **Language Translation:** Breaking down language barriers.
-*   **Speech-to-Text and Text-to-Speech:** Enabling communication for individuals with disabilities.
+*   **Speech-to-Text and Text-to-Speech:** Combined with separate speech recognition and speech synthesis models, LLMs help enable communication for individuals with disabilities.
 
 *Storytelling Element: The giant can take the most convoluted ancient texts and rephrase them in simple, clear language, making the wisdom of the ages accessible to all.*
 
 
+
+## Retrieval-Augmented Generation: Giving the Giant a Library Card
+
+Many of the applications above share one weakness. An LLM only knows what was in its training data. It has never seen your company's handbook, yesterday's news, or the document you wrote this morning, and when asked about them it may confidently make something up. **Retrieval-Augmented Generation (RAG)** is the most common fix, and it sits behind most "chat with your documents" and question-answering products.
+
+RAG works in three steps:
+
+1.  **Retrieve:** When a question arrives, search a collection of documents for the few passages most relevant to it. The simplest search scores passages by the words they share with the question. Most real systems instead compare **embeddings** (Day 11), so that a passage can match on meaning even when it uses different words.
+2.  **Augment:** Paste the retrieved passages into the prompt, together with the question and an instruction such as "answer using only the context below."
+3.  **Generate:** Send that prompt to the LLM, which writes an answer based on the text in front of it rather than on memory alone.
+
+Notice that the model itself is not changed at all. This is the key difference from fine-tuning (Day 18): fine-tuning changes the model's weights, while RAG changes what the model gets to read. That makes RAG cheap to keep current (update the documents, not the model), and it lets the answer point to its sources so a human can check them.
+
+RAG is not magic. If retrieval fetches the wrong passages, the model answers from the wrong material, and a model can still misread or ignore the context it was given. Long documents also have to be cut into smaller chunks first, and how they are cut affects what can be found.
+
+*Storytelling Element: The giant is handed a library card. Before answering, it walks to the shelves, pulls down the few scrolls that bear on the question, and reads from them aloud, rather than trusting its memory of a tale heard long ago.*
 
 ## The Explorer’s Vision: A World Transformed
 

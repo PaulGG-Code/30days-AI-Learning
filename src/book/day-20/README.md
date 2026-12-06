@@ -7,10 +7,7 @@ Our explorer and their AI apprentice, having witnessed the immense power of Larg
 
 Imagine a wise advisor (the LLM) who can offer brilliant insights and strategies. Now, imagine that advisor also has the ability to gather information independently, use tools, and even delegate tasks to achieve a complex objective. This is the essence of an AI agent: an intelligent entity that can perceive its environment, make decisions, and take actions to achieve its goals, often leveraging the reasoning capabilities of an LLM.
 
-Today, we will delve into the fascinating world of AI agents. We will define what constitutes an agent, explore the components that enable their autonomy, and understand how LLMs serve as the 
-
-
-brain of these autonomous systems. Our apprentice will begin to understand how intelligence can be imbued with purpose, moving beyond mere conversation to active problem-solving.
+Today, we will delve into the fascinating world of AI agents. We will define what constitutes an agent, explore the components that enable their autonomy, and understand how LLMs serve as the brain of these autonomous systems. Our apprentice will begin to understand how intelligence can be imbued with purpose, moving beyond mere conversation to active problem-solving.
 
 ## What is an AI Agent?
 
@@ -82,6 +79,19 @@ This iterative process allows agents to tackle complex, multi-step problems that
 *Storytelling Element: The giant operates in a continuous cycle: it observes the world around it, thinks deeply about its next move, takes an action, and then reflects on the outcome, learning from every success and setback. This constant cycle of perception, thought, action, and reflection allows it to navigate even the most treacherous paths.*
 
 
+
+## Tool Calling: How the Giant Actually Uses Its Tools
+
+It is worth being precise about how an LLM "uses" a tool, because the model itself can do only one thing: produce text. It cannot open a web page or run a calculator. The mechanism that bridges this gap is called **tool calling** (also known as **function calling**), and it works like this:
+
+1.  **Describe the tools.** Along with the user's request, the application sends the model a list of available tools. Each has a name, a plain-language description of what it does, and the arguments it accepts (for example, a `get_weather` tool that takes a `city`).
+2.  **The model asks for a tool.** If the model decides a tool would help, it does not answer the user. Instead it outputs a structured request, something like `{"tool": "get_weather", "arguments": {"city": "Paris"}}`.
+3.  **The application runs it.** Ordinary code, written by the developer, reads that request, calls the real function or API, and gets a result.
+4.  **The result goes back to the model.** The result is added to the conversation as a new observation. The model reads it and either requests another tool or writes its final answer.
+
+Two consequences follow. First, the model never executes anything itself; the surrounding program does, which means the developer decides exactly which tools exist and can check or refuse any request before running it. Second, the model chooses tools by reading their descriptions, so a vague or misleading description leads to wrong tool choices, just as a badly labelled drawer leads to the wrong key.
+
+*Storytelling Element: The giant cannot reach into the satchel itself. It names the artifact it wants and how it should be used, a trusted squire fetches and wields it, and then reports back what happened.*
 
 ## The Explorer’s Vision: Intelligence in Action
 
