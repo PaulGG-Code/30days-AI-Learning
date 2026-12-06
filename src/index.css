@@ -1,0 +1,298 @@
+@import "tailwindcss";
+
+@theme static {
+  /* Survey-map palette: chart paper, spruce ink, a waymark magenta for the
+     route, and five elevation tints, one per week, lowland to summit. */
+  --color-paper: #eef2ec;
+  --color-raised: #f9fbf7;
+  --color-ink: #14302a;
+  --color-ink-soft: #4a625b;
+  --color-line: #c7d2c9;
+  --color-blaze: #b8155a;
+  --color-week-1: #5e9c76;
+  --color-week-2: #a8b659;
+  --color-week-3: #e0b04e;
+  --color-week-4: #c98652;
+  --color-week-5: #8474b0;
+
+  --font-display: "Bricolage Grotesque Variable", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Literata Variable", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-blaze);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--color-week-3) 55%, transparent);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+}
+
+@layer components {
+  /* Headline face: the narrow cut of Bricolage, set tight. */
+  .display {
+    font-family: var(--font-display);
+    font-stretch: 80%;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.125rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 999px;
+    font-weight: 600;
+    line-height: 1.2;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .btn-solid {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn-solid:hover {
+    background: #0b1f1b;
+  }
+  .btn-quiet:hover {
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+  }
+
+  /* ---------- Lesson text ---------- */
+  .lesson-prose {
+    font-family: var(--font-body);
+    font-size: 1.125rem;
+    line-height: 1.75;
+    max-width: 40rem;
+    overflow-wrap: break-word;
+  }
+  .lesson-prose > * + * {
+    margin-top: 1.25em;
+  }
+  .lesson-prose h2,
+  .lesson-prose h3,
+  .lesson-prose h4 {
+    font-family: var(--font-display);
+    font-stretch: 85%;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .lesson-prose h2 {
+    font-size: 1.875rem;
+    margin-top: 2.25em;
+  }
+  .lesson-prose h3 {
+    font-size: 1.375rem;
+    margin-top: 2em;
+  }
+  .lesson-prose h4 {
+    font-size: 1.125rem;
+    margin-top: 1.75em;
+  }
+  .lesson-prose a {
+    color: var(--color-blaze);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .lesson-prose strong {
+    font-weight: 700;
+  }
+  .lesson-prose ul,
+  .lesson-prose ol {
+    padding-left: 1.4em;
+  }
+  .lesson-prose ul {
+    list-style: disc;
+  }
+  .lesson-prose ol {
+    list-style: decimal;
+  }
+  .lesson-prose li + li,
+  .lesson-prose li > ul,
+  .lesson-prose li > ol {
+    margin-top: 0.6em;
+  }
+  .lesson-prose li::marker {
+    color: var(--color-ink-soft);
+  }
+  .lesson-prose li > p + p {
+    margin-top: 0.6em;
+  }
+  .lesson-prose blockquote {
+    border-left: 3px solid var(--color-line);
+    padding-left: 1.1em;
+    color: var(--color-ink-soft);
+    font-style: italic;
+  }
+  .lesson-prose hr {
+    border: 0;
+    border-top: 1px solid var(--color-line);
+    margin-top: 2.5em;
+  }
+  .lesson-prose :not(pre) > code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: color-mix(in srgb, var(--color-ink) 9%, transparent);
+    padding: 0.12em 0.35em;
+    border-radius: 4px;
+  }
+  .lesson-prose .table-scroll {
+    overflow-x: auto;
+  }
+  .lesson-prose table {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: collapse;
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .lesson-prose th,
+  .lesson-prose td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.6rem 0.9rem 0.6rem 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .lesson-prose th {
+    font-weight: 700;
+    border-bottom-color: var(--color-ink);
+  }
+
+  /* ---------- Code ---------- */
+  .code-block {
+    position: relative;
+    background: var(--color-ink);
+    color: #e4ece4;
+    border-radius: 10px;
+  }
+  .code-block pre {
+    margin: 0;
+    padding: 1.1rem 1.25rem;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    tab-size: 4;
+  }
+  .code-block code {
+    font-family: inherit;
+  }
+  .code-copy {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #e4ece4;
+    background: #24463f;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .code-block:hover .code-copy,
+  .code-copy:focus-visible {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .code-copy {
+      opacity: 1;
+    }
+  }
+  .hljs-comment,
+  .hljs-quote {
+    color: #8fa89f;
+    font-style: italic;
+  }
+  .hljs-keyword,
+  .hljs-literal,
+  .hljs-built_in,
+  .hljs-type {
+    color: #f0c56a;
+  }
+  .hljs-string,
+  .hljs-regexp,
+  .hljs-meta .hljs-string {
+    color: #a6d9a0;
+  }
+  .hljs-number,
+  .hljs-symbol {
+    color: #f29fc0;
+  }
+  .hljs-title,
+  .hljs-title.function_,
+  .hljs-title.class_ {
+    color: #9fd4e8;
+  }
+  .hljs-params,
+  .hljs-variable,
+  .hljs-attr {
+    color: #e4ece4;
+  }
+  .hljs-meta,
+  .hljs-decorator {
+    color: #c9b8ec;
+  }
+
+  /* ---------- Route chart ---------- */
+  .route-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: route-draw 1.6s cubic-bezier(0.6, 0, 0.2, 1) 0.15s forwards;
+  }
+  @keyframes route-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .route-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  * {
+    transition-duration: 0s !important;
+  }
+}
+
+.lesson-prose > :first-child {
+  margin-top: 0;
+}
