@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Check } from 'lucide-react'
 import SiteHeader from '@/components/SiteHeader'
 import RouteProfile from '@/components/RouteProfile'
+import ScrollFilm from '@/components/ScrollFilm'
 import CodeBlock from '@/components/CodeBlock'
 import { weeks, getLesson, dayPath, TOTAL_DAYS } from '@/data/course'
 import { useProgress } from '@/lib/progress'
@@ -16,6 +17,14 @@ const dayOneProgram = `def simple_ai_program(input_data):
         return "I'm not sure what to recommend."
 
 print(simple_ai_program("It's hot and sunny today"))`
+
+// One continuous shot of the climb; the posters are its frames at each chapter start.
+const film = {
+  desktop: '/film/climb.mp4',
+  mobile: '/film/climb-mobile.mp4',
+  poster: (i) => `/film/poster-${i}.jpg`,
+  mobilePoster: (i) => `/film/poster-mobile-${i}.jpg`,
+}
 
 const questions = [
   {
@@ -45,28 +54,73 @@ export default function HomePage() {
     document.title = 'The AI Explorer’s Guide: 30 days of AI, LLMs and agents'
   }, [])
 
+  const startLabel = finished ? 'Revisit day 1' : started ? `Continue with day ${next}` : 'Start day 1'
+  const chapters = [
+    {
+      id: 'start',
+      label: 'Start',
+      kicker: 'A free 30 day course',
+      title: 'From “What is AI?” to your own model',
+      body: 'One short lesson a day, each with exercises and Python you run in your browser. No experience needed.',
+      tags: ['30 lessons', '120 exercises', 'Nothing to install'],
+      actions: (
+        <>
+          <Link to={dayPath(next ?? 1)} className="btn btn-solid px-6 text-lg">
+            {startLabel}
+          </Link>
+          <a href="#route" className="btn btn-quiet px-6 text-lg">
+            See all 30 days
+          </a>
+        </>
+      ),
+    },
+    {
+      id: 'week-1',
+      label: 'Week 1',
+      align: 'right',
+      kicker: 'Week 1, days 1 to 7',
+      title: 'How machines learn from data',
+      body: 'Data, algorithms, learning with and without labels, how to tell whether a model is right, and your first neural network.',
+    },
+    {
+      id: 'week-2',
+      label: 'Week 2',
+      kicker: 'Week 2, days 8 to 14',
+      title: 'Deep learning and language',
+      body: 'Deeper networks, sequences, word embeddings, and the transformer, the design behind modern language models.',
+    },
+    {
+      id: 'week-3',
+      label: 'Week 3',
+      align: 'right',
+      kicker: 'Week 3, days 15 to 21',
+      title: 'Large language models',
+      body: 'How large language models work, how to prompt and fine-tune them, and the first steps toward agents that act.',
+    },
+    {
+      id: 'summit',
+      label: 'Summit',
+      scroll: 1.8,
+      kicker: 'Weeks 4 and 5, days 22 to 30',
+      title: 'Agents, ethics, and a model of your own',
+      body: 'Multi-agent systems and responsible AI. Then you build, train and deploy a model yourself, and plan what comes next.',
+      actions: (
+        <Link to={dayPath(next ?? 1)} className="btn btn-blaze px-6 text-lg">
+          {finished ? 'Revisit day 1' : started ? `Continue with day ${next}` : 'Begin the climb'}
+        </Link>
+      ),
+    },
+  ]
+
   return (
     <>
       <SiteHeader />
       <main>
-        <section className="mx-auto max-w-[84rem] px-4 pt-12 sm:px-8 sm:pt-20">
-          <h1 className="display max-w-[19ch] text-[clamp(2.75rem,8vw,6.5rem)]">
-            Thirty days from “What is AI?” to building your own model
-          </h1>
-          <p className="mt-6 max-w-[34rem] font-body text-xl leading-relaxed">
-            A free course told as an expedition. One lesson a day, each with exercises and Python you can run in your
-            browser. No experience needed.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to={dayPath(next ?? 1)} className="btn btn-solid px-6 text-lg">
-              {finished ? 'Revisit day 1' : started ? `Continue with day ${next}` : 'Start day 1'}
-            </Link>
-            <a href="#route" className="btn btn-quiet px-6 text-lg">
-              See all 30 days
-            </a>
-          </div>
+        <ScrollFilm film={film} chapters={chapters} />
 
-          <div className="mt-14 sm:mt-20">
+        <section className="mx-auto mt-16 max-w-[84rem] px-4 sm:mt-24 sm:px-8">
+          <h2 className="display text-[clamp(2rem,4.5vw,3.25rem)]">The whole climb at a glance</h2>
+          <div className="mt-10">
             <RouteProfile completed={completed} next={next} />
           </div>
         </section>

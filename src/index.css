@@ -333,3 +333,200 @@
 .exercises .exercise-file {
   text-decoration-style: dotted;
 }
+
+/* ---------- Scroll film (home page) ---------- */
+.film {
+  --film-p: 0;
+  --film-top: 3.5rem; /* height of the site header it sticks under */
+  --film-h: calc(100dvh - var(--film-top));
+  position: relative;
+  background: var(--color-paper);
+}
+.film-stage {
+  position: sticky;
+  top: var(--film-top);
+  height: var(--film-h);
+  overflow: hidden;
+}
+.film-stage img,
+.film-stage video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.film-stage video {
+  opacity: 0;
+}
+.film-stage[data-painted='true'] video {
+  opacity: 1;
+}
+.film-progress {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 2px;
+  background: color-mix(in srgb, var(--color-ink) 14%, transparent);
+}
+.film-progress span {
+  display: block;
+  height: 100%;
+  background: var(--color-blaze);
+  transform: scaleX(var(--film-p));
+  transform-origin: left center;
+}
+.film-nav {
+  position: absolute;
+  z-index: 3;
+  top: 1rem;
+  right: clamp(1rem, 4vw, 4rem);
+  display: flex;
+  gap: 0.25rem;
+}
+.film-nav button {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  color: #c3d2ca;
+  font-weight: 600;
+}
+.film-nav button:hover,
+.film-nav button[aria-current='step'] {
+  color: var(--color-ink);
+}
+.film-nav button[aria-current='step'] {
+  text-decoration: underline;
+  text-decoration-color: var(--color-blaze);
+  text-decoration-thickness: 0.15em;
+  text-underline-offset: 0.3em;
+}
+.film-story {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(-1 * var(--film-h));
+  overflow-x: clip;
+  pointer-events: none;
+}
+.film-pin {
+  position: sticky;
+  top: var(--film-top);
+  display: flex;
+  align-items: center;
+  min-height: var(--film-h);
+  padding: clamp(4rem, 8vw, 7rem) clamp(1.25rem, 6vw, 6rem);
+}
+.film-chapter[data-align='right'] .film-pin {
+  justify-content: flex-end;
+}
+.film-copy {
+  position: relative;
+  width: min(40rem, 48vw);
+  pointer-events: auto;
+}
+/* A soft pool of the page colour behind the words, so they read over any frame. */
+.film-copy::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -4rem -6rem;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--color-paper) 88%, transparent) 0%,
+    color-mix(in srgb, var(--color-paper) 58%, transparent) 52%,
+    transparent 76%
+  );
+  pointer-events: none;
+}
+.film-kicker {
+  margin-bottom: 1rem;
+  color: var(--color-blaze);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.film-title {
+  max-width: 15ch;
+  font-size: clamp(2.6rem, 5vw, 5.25rem);
+  line-height: 0.98;
+}
+.film-chapter:first-child .film-title {
+  font-size: clamp(2.8rem, 5.6vw, 6rem);
+}
+.film-body {
+  max-width: 42ch;
+  margin-top: 1.5rem;
+  color: #c3d2ca;
+  font-family: var(--font-body);
+  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+  line-height: 1.6;
+}
+.film-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1.5rem;
+}
+.film-tags li {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-paper) 55%, transparent);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.film-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+.film-actions .btn-quiet {
+  background: color-mix(in srgb, var(--color-paper) 55%, transparent);
+}
+.film-actions .btn-quiet:hover {
+  background: color-mix(in srgb, var(--color-ink) 14%, var(--color-paper));
+}
+.btn-blaze {
+  border-color: var(--color-blaze);
+  background: var(--color-blaze);
+  color: var(--color-paper);
+}
+.btn-blaze:hover {
+  background: color-mix(in srgb, var(--color-blaze) 86%, var(--color-ink));
+}
+
+@media (max-width: 860px) {
+  .film-nav {
+    display: none;
+  }
+  .film-pin,
+  .film-chapter[data-align='right'] .film-pin {
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: 5rem 1.25rem calc(3rem + env(safe-area-inset-bottom));
+  }
+  .film-copy {
+    width: min(100%, 36rem);
+  }
+  .film-copy::before {
+    inset: -3rem -2rem;
+    background: linear-gradient(
+      to top,
+      var(--color-paper) 0%,
+      color-mix(in srgb, var(--color-paper) 82%, transparent) 58%,
+      transparent 100%
+    );
+  }
+  .film-title,
+  .film-chapter:first-child .film-title {
+    font-size: clamp(2.3rem, 10vw, 4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No scrubbing: one screen per chapter, each over its own still. */
+  .film-chapter {
+    min-height: var(--film-h) !important;
+  }
+}
