@@ -11,7 +11,7 @@ Today, we will delve into the architecture of these powerful models, focusing on
 
 ## The Encoder-Decoder Architecture: Two Minds, One Goal
 
-The core idea behind Seq2Seq models is the **encoder-decoder architecture**. This architecture consists of two main components, typically implemented using Recurrent Neural Networks (RNNs) or, more commonly now, LSTMs or GRUs (Gated Recurrent Units, a simpler variant of LSTMs):
+The core idea behind Seq2Seq models is the **encoder-decoder architecture**. This architecture consists of two main components, originally implemented using Recurrent Neural Networks (RNNs), in practice usually LSTMs or GRUs (Gated Recurrent Units, a simpler variant of LSTMs):
 
 1.  **Encoder:** The encoder's job is to read the entire input sequence (e.g., a sentence in English) and compress all the information it contains into a fixed-size numerical representation, often called a **context vector** or **thought vector**. This vector is supposed to capture the essence or meaning of the entire input sequence.
     *   **Process:** The encoder processes the input sequence one element at a time (e.g., word by word), updating its internal hidden state at each step. The final hidden state of the encoder, after processing the entire input sequence, becomes the context vector.
@@ -43,7 +43,7 @@ This is where the **Attention Mechanism** revolutionized Seq2Seq models. Introdu
 
 1.  **Encoder Outputs:** The encoder, instead of just producing a single context vector, produces a set of hidden states for each element in the input sequence. These hidden states represent the information encoded at each time step.
 2.  **Alignment Scores:** At each step of decoding, the decoder calculates an "alignment score" between its current hidden state and each of the encoder's hidden states. These scores indicate how relevant each part of the input sequence is to generating the current output word.
-3.  **Context Vector (Weighted Sum):** These alignment scores are then used to create a weighted sum of the encoder's hidden states. This weighted sum becomes the new, dynamic context vector for the current decoding step. This means the context vector is no longer fixed but changes at each step, focusing on different parts of the input as needed.
+3.  **Context Vector (Weighted Sum):** These alignment scores are passed through a softmax, turning them into attention weights that add up to 1, and the weights are then used to create a weighted sum of the encoder's hidden states. This weighted sum becomes the new, dynamic context vector for the current decoding step. This means the context vector is no longer fixed but changes at each step, focusing on different parts of the input as needed.
 4.  **Prediction:** The decoder then uses this dynamic context vector, along with its previous hidden state and the previously generated word, to predict the next word in the output sequence.
 
 *Storytelling Element: The second scribe (decoder), instead of relying on a single summary, now has a magical ability to glance back at any part of the original scroll (encoder hidden states) whenever it needs clarification or specific details for the word it is currently writing. It can highlight the most relevant passages (alignment scores) and weave them into its current thought (dynamic context vector), ensuring a more accurate and nuanced translation.*
@@ -58,7 +58,7 @@ Attention mechanisms significantly improved the performance of Seq2Seq models, e
 
 Seq2Seq models, especially when augmented with attention, have revolutionized many NLP tasks:
 
-*   **Machine Translation:** This is the most classic application, translating text between languages (e.g., Google Translate).
+*   **Machine Translation:** This is the most classic application, translating text between languages (e.g., the neural system Google Translate adopted in 2016).
 *   **Text Summarization:** Generating concise summaries of longer documents (e.g., abstractive summarization, where the model generates new sentences rather than just extracting existing ones).
 *   **Chatbots and Dialogue Systems:** Generating appropriate responses in a conversation.
 *   **Image Captioning:** Generating a textual description of an image.
@@ -74,7 +74,11 @@ Implementing a full Seq2Seq model with attention from scratch is complex. Howeve
 import tensorflow as tf
 from tensorflow.keras import layers, models
 
-# Assume input_vocab_size, output_vocab_size, embedding_dim, rnn_units
+# Example sizes (in a real task these come from your data)
+input_vocab_size = 5000    # number of distinct words in the source language
+output_vocab_size = 6000   # number of distinct words in the target language
+embedding_dim = 64
+rnn_units = 128
 
 # --- Encoder ---
 encoder_inputs = layers.Input(shape=(None,)) # Input sequence of integer-encoded words
@@ -86,30 +90,52 @@ encoder_states = [state_h, state_c]
 # --- Decoder ---
 decoder_inputs = layers.Input(shape=(None,)) # Target sequence of integer-encoded words
 decoder_embedding = layers.Embedding(output_vocab_size, embedding_dim)(decoder_inputs)
-decoder_lstm = layers.LSTM(rnn_units, return_sequences=True) # Decoder LSTM
+decoder_lstm = layers.LSTM(rnn_units, return_sequences=True)
+# The decoder starts from the encoder's final state
+decoder_hidden = decoder_lstm(decoder_embedding, initial_state=encoder_states)
 
-# Attention Mechanism (Conceptual - actual implementation is more involved)
-# This part would calculate attention weights and apply them to encoder_outputs
-# For simplicity, let's assume a basic attention layer exists
-attention_layer = layers.Attention()([decoder_lstm(decoder_embedding, initial_state=encoder_states), encoder_outputs])
+# --- Attention ---
+# For every decoder step, score all encoder outputs against the decoder's
+# hidden state and return their weighted sum (the dynamic context vector).
+context = layers.Attention()([decoder_hidden, encoder_outputs])
 
-decoder_concat_input = layers.Concatenate(axis=-1)([decoder_embedding, attention_layer])
+# Combine what the decoder knows with what attention retrieved
+decoder_combined = layers.Concatenate(axis=-1)([decoder_hidden, context])
 
-decoder_outputs = decoder_lstm(decoder_concat_input, initial_state=encoder_states) # Using initial_state from encoder
-
-decoder_dense = layers.Dense(output_vocab_size, activation=\'softmax\')
-decoder_outputs = decoder_dense(decoder_outputs)
+# Predict a probability for every word in the output vocabulary
+decoder_dense = layers.Dense(output_vocab_size, activation='softmax')
+decoder_outputs = decoder_dense(decoder_combined)
 
 # --- Model Definition ---
 model = models.Model([encoder_inputs, decoder_inputs], decoder_outputs)
+model.summary()
 
 # Compile and train (conceptual)
-# model.compile(optimizer=\'adam\', loss=\'sparse_categorical_crossentropy\')
+# model.compile(optimizer='adam', loss='sparse_categorical_crossentropy')
 # model.fit([encoder_input_data, decoder_input_data], decoder_target_data, epochs=...)
 
 # This conceptual code highlights the flow: encoder processes input, decoder generates output,
 # and attention helps the decoder focus on relevant parts of the encoder's output.
 ```
+
+## Attention as a Weighted Lookup
+
+There is a simple way to picture what attention computes: it is a *soft* version of looking something up.
+
+Think of an ordinary lookup, such as a dictionary. You arrive with a **query** (the word you want), compare it against the **keys** (the headwords), find the one that matches exactly, and take its **value** (the definition). The match is all-or-nothing: one entry is returned and the rest are ignored.
+
+Attention relaxes the all-or-nothing part. In a Seq2Seq model:
+
+*   the **query** is the decoder's current hidden state ("what do I need in order to write the next word?"),
+*   the **keys** and **values** are the encoder's hidden states, one per input word.
+
+Instead of demanding an exact match, attention scores *every* key against the query, for example with a dot product, which is large when two vectors point the same way. A **softmax** then turns the scores into positive weights that add up to 1. The result of the lookup is the weighted average of the values.
+
+A tiny example: suppose the input is "the cat sat" and the decoder is about to write "chat." The scores might come out as 0.1, 2.0, and 0.3. After the softmax, the weights are roughly 0.11, 0.75, and 0.14. The context vector is therefore 11% of the vector for "the," 75% of the vector for "cat," and 14% of the vector for "sat": mostly "cat," with a little of everything else mixed in.
+
+Two things make this powerful. First, because the lookup is soft, every step is smooth arithmetic, so the whole mechanism can be trained with backpropagation; the model *learns* what to look for. Second, the weights are readable: plotting them as a grid of output words against input words shows which input each output word relied on.
+
+Hold on to the words query, key, and value. Tomorrow's architecture is built almost entirely out of this one operation.
 
 ## The Explorer’s Realization: The Symphony of Meaning
 

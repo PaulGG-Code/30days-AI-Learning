@@ -16,6 +16,7 @@ from wordcloud import WordCloud
 
 # Download required NLTK data
 nltk.download('punkt')
+nltk.download('punkt_tab')  # needed by recent NLTK versions
 nltk.download('stopwords')
 nltk.download('wordnet')
 nltk.download('omw-1.4')

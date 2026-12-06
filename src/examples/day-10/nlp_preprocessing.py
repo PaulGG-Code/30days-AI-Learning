@@ -3,23 +3,14 @@ import string
 import nltk
 from collections import Counter
 import matplotlib.pyplot as plt
-import os
 
 print(f"NLTK version: {nltk.__version__}")
-# Download required NLTK data (run once)
-try:
-    nltk.data.find('tokenizers/punkt')
-    nltk.data.find('corpora/stopwords')
-    nltk.data.find('taggers/averaged_perceptron_tagger')
-    nltk.data.find('corpora/wordnet')
-    nltk.data.find('corpora/omw-1.4')
-except LookupError:
-    print("Downloading required NLTK data...")
-    nltk.download('punkt')
-    nltk.download('stopwords')
-    nltk.download('averaged_perceptron_tagger')
-    nltk.download('wordnet')
-    nltk.download('omw-1.4')
+# Download required NLTK data (skipped quickly if already present).
+# Recent NLTK versions need 'punkt_tab' and 'averaged_perceptron_tagger_eng';
+# older versions use 'punkt' and 'averaged_perceptron_tagger', so we ask for both.
+for resource in ['punkt', 'punkt_tab', 'stopwords', 'averaged_perceptron_tagger',
+                 'averaged_perceptron_tagger_eng', 'wordnet', 'omw-1.4']:
+    nltk.download(resource, quiet=True)
 
 from nltk.tokenize import word_tokenize, sent_tokenize
 from nltk.corpus import stopwords
@@ -133,9 +124,6 @@ def plot_word_frequency(words, top_n=10):
     plt.ylabel('Frequency')
     plt.xticks(rotation=45)
     plt.tight_layout()
-    # Ensure output directory exists
-    os.makedirs('ai-llm-agent-course/examples/day-10', exist_ok=True)
-    plt.savefig('ai-llm-agent-course/examples/day-10/word_frequency.png', dpi=150)
     plt.show()
     
     return most_common
