@@ -12,7 +12,7 @@ print("\nEnter a prompt for GPT-2 (or press Enter to use a default prompt):")
 prompt = input().strip()
 if not prompt:
     prompt = "The future of artificial intelligence is"
-print(f"\nGPT-2 completion:\n{generator(prompt, max_length=50, num_return_sequences=1)[0]['generated_text']}")
+print(f"\nGPT-2 completion:\n{generator(prompt, max_new_tokens=40, num_return_sequences=1)[0]['generated_text']}")
 
 # 2. Visualize next-token probabilities for a sample prompt
 tokenizer = GPT2Tokenizer.from_pretrained('gpt2')
@@ -29,7 +29,7 @@ with torch.no_grad():
 # Get top 10 next tokens
 topk = 10
 probs_topk, indices_topk = torch.topk(probs, topk)
-tokens_topk = [tokenizer.decode([idx]) for idx in indices_topk]
+tokens_topk = [repr(tokenizer.decode([int(idx)])) for idx in indices_topk]  # repr() makes leading spaces visible
 
 plt.figure(figsize=(10,5))
 plt.bar(tokens_topk, probs_topk.numpy())

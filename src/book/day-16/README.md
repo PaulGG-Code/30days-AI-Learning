@@ -29,7 +29,7 @@ Recall the Transformer architecture from Day 13, which consists of an encoder st
 **Key Characteristics:**
 *   **Bidirectional Context:** Understands context from both directions (left-to-right and right-to-left).
 *   **Excellent for Understanding Tasks:** Ideal for classification, sentiment analysis, question answering, named entity recognition.
-*   **Not Directly Generative:** While they can be fine-tuned for generation, their primary strength is comprehension.
+*   **Not Directly Generative:** They can fill in blanks but are not built to write long text; their primary strength is comprehension.
 
 *Storytelling Element: Our apprentice encounters a guardian of ancient scrolls, a being with an uncanny ability to understand every nuance of a text, even if parts are missing. This guardian (BERT) can fill in the blanks of a damaged scroll with perfect accuracy, and tell you if two scrolls are related, but it does not write new scrolls itself.*
 
@@ -39,14 +39,14 @@ Recall the Transformer architecture from Day 13, which consists of an encoder st
 
 **Purpose:** These models are primarily designed for **generating** text. They excel at tasks like text completion, creative writing, summarization, translation, and conversational AI, where the goal is to produce coherent and contextually relevant new text.
 
-**Architecture:** They consist solely of the **decoder stack** of the Transformer. A key modification in these decoders is the **masked self-attention mechanism**. This masking ensures that when the model is predicting the next word, it can only attend to the words that have already been generated (or are to its left in the input sequence). This prevents the model from "cheating" by looking at future words during training.
+**Architecture:** They consist solely of the **decoder stack** of the Transformer (without the encoder-decoder attention sub-layer, since there is no encoder to look at). A key feature in these decoders is the **masked self-attention mechanism**. This masking ensures that when the model is predicting the next word, it can only attend to the words that have already been generated (or are to its left in the input sequence). This prevents the model from "cheating" by looking at future words during training.
 
 **Training Objective:** Decoder-only models are typically trained using a **causal language modeling** objective: predicting the next token in a sequence. Given a sequence of words, the model learns to predict the next word, one word at a time. This sequential generation process is what makes them so effective at producing fluent, human-like text.
 
 **Analogy:** Think of a decoder-only model as a highly imaginative **storyteller**. Given a prompt, it can weave a compelling narrative, continuing the story word by word. It excels at generating new content, but its understanding of the *entire* context might be less bidirectional than an encoder-only model, as it always builds upon what came before.
 
 **Key Characteristics:**
-*   **Unidirectional Context:** Processes text from left-to-right (or right-to-left, but typically left-to-right for generation).
+*   **Unidirectional Context:** Each position only sees the tokens to its left, so text is processed and generated from left to right.
 *   **Excellent for Generative Tasks:** Ideal for text generation, summarization, translation, chatbots, creative writing.
 *   **Prevalent in LLMs:** This architecture is the foundation for most of the large, general-purpose LLMs that are widely used today.
 
@@ -62,7 +62,7 @@ Recall the Transformer architecture from Day 13, which consists of an encoder st
 
 **Training Objective:** These models are often trained on a variety of tasks, all framed as a "text-to-text" problem. For example, for translation, the input might be "translate English to French: Hello world" and the output "Bonjour le monde." For summarization, the input is the document and the output is the summary.
 
-**Analogy:** Think of an encoder-decoder model as a highly skilled **interpreter and transcriber**. It can listen to a complex speech (encoder), understand its full meaning, and then accurately translate it into another language or summarize its key points (decoder). It excels at tasks that involve transforming one piece of text into another, often across different modalities or lengths.
+**Analogy:** Think of an encoder-decoder model as a highly skilled **interpreter and transcriber**. It can listen to a complex speech (encoder), understand its full meaning, and then accurately translate it into another language or summarize its key points (decoder). It excels at tasks that involve transforming one piece of text into another, often across different languages or lengths.
 
 **Key Characteristics:**
 *   **Versatile:** Can handle a wide range of tasks that involve transforming text.
@@ -91,13 +91,25 @@ Regardless of their specific architecture, most LLMs follow a two-stage training
 
 This two-stage approach is incredibly efficient. Instead of training a new, massive model from scratch for every single NLP task, we can leverage the knowledge embedded in a pre-trained LLM and adapt it with relatively little effort. This is a major reason for the rapid proliferation of LLM applications.
 
+## The Three Families in Practice
+
+Model names change every few months, but the three families have been stable since the Transformer appeared, so it is more useful to learn where each family ends up than to memorize a list of models.
+
+*   **Decoder-only models became the general-purpose giants.** The chat assistants most people mean when they say "LLM" are decoder-only. The reason is simple: almost any language task can be phrased as "continue this text". A question, a translation request, or a piece of code to fix is written into the prompt, and the answer is the continuation. One model and one training objective cover everything, and that recipe scales well.
+*   **Encoder-only models became the quiet workhorses.** They are small, fast, and cheap, so they do jobs that run millions of times a day: sorting messages into categories, detecting spam, and turning text into **embeddings** (vectors that capture meaning, as on Day 11, but for whole sentences) so that search engines can find passages by meaning rather than by exact words.
+*   **Encoder-decoder models stayed specialists.** They remain common where the input and output are clearly different things, such as translation between languages or speech recognition, where audio goes into the encoder and text comes out of the decoder.
+
+The borders are not strict. A large decoder-only model can classify and translate, and many current systems accept images or audio as well as text by turning them into tokens too. When you meet a new model, ask two questions: which words can each position look at (both sides, or only the left), and what was it trained to predict (hidden words, or the next word)? The answers tell you which family it belongs to and what it will be good at.
+
+*Storytelling Element: Seasons pass and the giants are given new names, but the explorer notices that the same three shapes return again and again: the reader, the storyteller, and the interpreter. Knowing the shape matters more than knowing the name.*
+
 ## The Explorer’s Wisdom: Choosing the Right Giant
 
 As our explorer and their apprentice study the different forms of these language giants, they realize that choosing the right architecture is crucial for success. Just as a craftsman selects the right tool for the job, an AI artisan must select the LLM architecture that best suits the task at hand:
 
-*   **For deep understanding and analysis of existing text:** Encoder-only models like BERT are often the best choice.
-*   **For generating new, coherent, and creative text:** Decoder-only models like GPT are unparalleled.
-*   **For tasks that involve transforming text from one form to another (e.g., translation, summarization):** Encoder-decoder models like T5 offer a unified and powerful solution.
+*   **For classifying, searching, or comparing existing text quickly and cheaply:** Encoder-only models like BERT are a natural fit.
+*   **For generating new, coherent, and creative text, and for general-purpose assistants:** Decoder-only models like GPT are the standard choice.
+*   **For tasks that involve transforming text from one form to another (e.g., translation, summarization):** Encoder-decoder models like T5 offer a unified and powerful solution, although large decoder-only models now handle these tasks well too.
 
 This understanding of architectural nuances allows for more strategic and effective application of these powerful models.
 

@@ -7,7 +7,8 @@ on a small sentiment classification task using Hugging Face Transformers.
 Note: This is a minimal, educational example. For real fine-tuning, use a larger dataset and proper hardware.
 """
 
-from transformers import AutoTokenizer, AutoModelForSequenceClassification, TrainingArguments, Trainer
+from transformers import (AutoTokenizer, AutoModelForSequenceClassification, DataCollatorWithPadding,
+                          TrainingArguments, Trainer)
 from datasets import Dataset
 import numpy as np
 import evaluate
@@ -39,7 +40,7 @@ def tokenize_function(examples):
 tokenized_dataset = raw_dataset.map(tokenize_function, batched=True)
 
 # 4. Train/test split
-split = tokenized_dataset.train_test_split(test_size=0.2)
+split = tokenized_dataset.train_test_split(test_size=0.2, seed=42)
 train_dataset = split["train"]
 test_dataset = split["test"]
 
@@ -51,7 +52,7 @@ training_args = TrainingArguments(
     per_device_eval_batch_size=8,
     num_train_epochs=3,
     weight_decay=0.01,
-    evaluation_strategy="epoch",
+    eval_strategy="epoch",  # called evaluation_strategy in transformers older than 4.41
     save_strategy="epoch",
     load_best_model_at_end=True,
     metric_for_best_model="accuracy",
@@ -72,14 +73,14 @@ trainer = Trainer(
     args=training_args,
     train_dataset=train_dataset,
     eval_dataset=test_dataset,
-    tokenizer=tokenizer,
+    data_collator=DataCollatorWithPadding(tokenizer),  # pads each batch to the same length
     compute_metrics=compute_metrics,
 )
 
 print("\nStarting fine-tuning (this is a mock run, training is commented out)...")
 # Uncomment the next line to actually train (requires GPU for speed):
 # trainer.train()
-print("Fine-tuning complete (mock run).\n")
+print("Setup complete (mock run, nothing was trained).\n")
 
 # 8. Evaluation (mock)
 # results = trainer.evaluate()

@@ -31,7 +31,7 @@ This week has equipped you with a powerful understanding of how AI processes com
 
 ## Weekend Challenge: Sentiment Analysis with Pre-trained Embeddings
 
-To put your knowledge of NLP and deep learning into practice, let's build a simple sentiment analysis model. Sentiment analysis is the task of determining the emotional tone behind a piece of text, whether it's positive, negative, or neutral. We will use pre-trained word embeddings and a simple neural network (like an RNN or a simple feedforward network) to classify movie review sentiments.
+To put your knowledge of NLP and deep learning into practice, let's build a simple sentiment analysis model. Sentiment analysis is the task of determining the emotional tone behind a piece of text, whether it's positive, negative, or neutral. We will use word embeddings (simulated here, so nothing has to be downloaded) and a simple neural network (like an RNN or a simple feedforward network) to classify movie review sentiments.
 
 **Your Task:**
 
@@ -53,11 +53,16 @@ from tensorflow.keras.preprocessing.text import Tokenizer
 from tensorflow.keras.preprocessing.sequence import pad_sequences
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Embedding, Flatten, Dense, SimpleRNN, LSTM
+from tensorflow.keras.initializers import Constant
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, classification_report
 import re
 import string
+import nltk
 from nltk.corpus import stopwords
+
+nltk.download("stopwords") # the stop word list has to be downloaded once
+np.random.seed(42) # same simulated embeddings on every run
 
 # --- 1. Prepare Data (Small Custom Dataset for Demonstration) ---
 # In a real scenario, you would load a larger dataset like IMDB reviews.
@@ -122,7 +127,7 @@ for word, i in word_index.items():
 # --- 5. Convert Text to Sequences of Embeddings ---
 sequences = tokenizer.texts_to_sequences(preprocessed_texts)
 max_sequence_length = max([len(seq) for seq in sequences])
-padded_sequences = pad_sequences(sequences, maxlen=max_sequence_length, padding=\'post\')
+padded_sequences = pad_sequences(sequences, maxlen=max_sequence_length, padding='post')
 
 print(f"\nMax sequence length: {max_sequence_length}")
 print(f"Padded sequences shape: {padded_sequences.shape}")
@@ -132,12 +137,12 @@ X_train, X_test, y_train, y_test = train_test_split(padded_sequences, labels, te
 
 # --- 6. Build a Simple Neural Network (using LSTM for sequence understanding) ---
 model = Sequential([
-    Embedding(len(word_index) + 1, embedding_dim, weights=[embedding_matrix], input_length=max_sequence_length, trainable=False),
+    Embedding(len(word_index) + 1, embedding_dim, embeddings_initializer=Constant(embedding_matrix), trainable=False),
     LSTM(32), # You can try SimpleRNN(32) or Flatten() and Dense(32) here
-    Dense(1, activation=\'sigmoid\') # Sigmoid for binary classification
+    Dense(1, activation='sigmoid') # Sigmoid for binary classification
 ])
 
-model.compile(optimizer=\'adam\', loss=\'binary_crossentropy\', metrics=[\'accuracy\'])
+model.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy'])
 
 print("\nModel Summary:")
 model.summary()
@@ -155,7 +160,7 @@ y_pred_proba = model.predict(X_test, verbose=0)
 y_pred = (y_pred_proba > 0.5).astype(int)
 
 print("\nClassification Report:")
-print(classification_report(y_test, y_pred))
+print(classification_report(y_test, y_pred, zero_division=0))
 
 # Reflection:
 # - How did the model perform given the small dataset and random embeddings?
@@ -163,6 +168,8 @@ print(classification_report(y_test, y_pred))
 # - How would using SimpleRNN or just Flatten+Dense layers affect performance?
 # - What are the limitations of this simple setup?
 ```
+
+This code needs TensorFlow and NLTK, so run it in a notebook such as Google Colab. With six reviews and random embeddings, expect results close to guessing; the goal is to see the whole pipeline working. For a version of the same task that runs right here in the browser, open the "Run it" tab: it uses TF-IDF word counts and logistic regression instead of embeddings and an LSTM.
 
 *Storytelling Element: The apprentice, now a skilled linguist, takes a collection of scrolls (movie reviews). It cleans them, understands the essence of each word (embeddings), and then, using its neural network, discerns the emotional tone of each scroll, classifying them as joyful or sorrowful. It then reflects on its own judgments, seeking to improve its emotional intelligence.*
 

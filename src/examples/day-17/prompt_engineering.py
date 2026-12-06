@@ -232,6 +232,12 @@ def demonstrate_prompt_engineering():
         print(template)
         print()
 
+    print("A template becomes a prompt once its {placeholders} are filled in:")
+    print(templates["problem_solving_template"].format(
+        problem="My sentiment classifier is 99% accurate on training data but 60% on new reviews",
+        constraints="I only have 500 labelled reviews and a laptop",
+    ))
+
 def prompt_engineering_best_practices():
     """Display best practices for prompt engineering"""
     practices = {
@@ -254,7 +260,7 @@ if __name__ == "__main__":
     demonstrate_prompt_engineering()
     prompt_engineering_best_practices()
     
-    print("=== INTERACTIVE PROMPT BUILDER ===")
-    print("Try building your own prompt using these techniques!")
+    print("=== YOUR TURN ===")
+    print("Edit this file and build your own prompt using these techniques!")
     print("Consider: What's your goal? Who's your audience? What format do you want?")
 

@@ -28,15 +28,15 @@ Think of it this way: when you read a sentence, say, "The animal didn't cross th
 
 For each word in the input sequence, self-attention calculates three vectors:
 
-1.  **Query (Q) Vector:** Represents the current word we are focusing on.
-2.  **Key (K) Vector:** Represents all other words in the sequence.
-3.  **Value (V) Vector:** Represents the actual content of all other words.
+1.  **Query (Q) Vector:** Represents what this word is looking for when it is the word we are focusing on.
+2.  **Key (K) Vector:** Represents what this word has to offer; queries from every word are matched against it.
+3.  **Value (V) Vector:** Represents the actual content this word passes on to the words that attend to it.
 
 To calculate the output for a given word, the Transformer performs the following steps:
 
-*   **Calculate Scores:** It computes a score for how much each word in the input sequence should be "attended to" when processing the current word. This is typically done by taking the dot product of the Query vector of the current word with the Key vectors of all other words.
+*   **Calculate Scores:** It computes a score for how much each word in the input sequence should be "attended to" when processing the current word. This is typically done by taking the dot product of the Query vector of the current word with the Key vector of every word in the sequence (including the current word itself).
 *   **Normalize Scores:** These scores are then scaled (divided by the square root of the dimension of the key vectors to prevent large values) and passed through a softmax function to get probabilities. This ensures the weights sum to 1 and are interpretable as attention distributions.
-*   **Weighted Sum of Values:** Finally, these normalized scores are multiplied by the Value vectors of all words, and the results are summed up. This weighted sum becomes the output for the current word, effectively incorporating information from all other words in the sequence, weighted by their relevance.
+*   **Weighted Sum of Values:** Finally, these normalized scores are multiplied by the Value vectors of all words, and the results are summed up. This weighted sum becomes the output for the current word, effectively incorporating information from all words in the sequence, weighted by their relevance.
 
 This process is performed for every word in the sequence *in parallel*, which is why Transformers are so much faster to train than RNNs on large datasets.
 
@@ -71,7 +71,7 @@ The decoder is responsible for generating the output sequence. It also consists 
 
 ### Positional Encoding
 
-Since Transformers do not use recurrence or convolutions, they have no inherent way to understand the order of words in a sequence. To address this, **positional encodings** are added to the input embeddings. These are numerical vectors that carry information about the position of each word in the sequence. This allows the model to learn about word order.
+Since Transformers do not use recurrence or convolutions, they have no inherent way to understand the order of words in a sequence. To address this, **positional encodings** are added to the input embeddings. These are numerical vectors that carry information about the position of each word in the sequence. The original paper builds them from sine and cosine waves of different wavelengths, so every position gets its own pattern; many later models learn them instead. Either way, this allows the model to learn about word order.
 
 *Storytelling Element: The grand library is now organized into two sections: the Encoder Wing, where the ancient texts are meticulously analyzed and cross-referenced by a team of scholars (self-attention), and the Decoder Wing, where new texts are composed. In the Decoder Wing, scholars not only consult their own notes (masked self-attention) but also constantly refer back to the analyzed ancient texts in the Encoder Wing (encoder-decoder attention) to ensure their new compositions are accurate and meaningful. All the while, invisible magical markers (positional encodings) ensure that the order of words is never lost.*
 
@@ -97,18 +97,21 @@ model = AutoModelForSequenceClassification.from_pretrained("bert-base-uncased")
 text = "The quick brown fox jumps over the lazy dog."
 inputs = tokenizer(text, return_tensors="pt") # Convert text to token IDs and attention masks
 
-# 4. Pass inputs through the model (conceptual)
-# outputs = model(**inputs)
-# logits = outputs.logits
+# 4. Pass inputs through the model
+# Note: the classification layer on top of this BERT has not been trained yet,
+# so the logits are meaningless until the model is fine-tuned (Day 18).
+with torch.no_grad():
+    outputs = model(**inputs)
+logits = outputs.logits
 
-# print(f"Input IDs: {inputs.input_ids}")
-# print(f"Attention Mask: {inputs.attention_mask}")
-# print(f"Model output logits shape: {logits.shape}") # e.g., (batch_size, num_labels)
+print(f"Input IDs: {inputs.input_ids}")
+print(f"Attention Mask: {inputs.attention_mask}")
+print(f"Model output logits shape: {logits.shape}") # (batch_size, num_labels)
 
 # Example of using a pipeline for text classification
 from transformers import pipeline
 
-classifier = pipeline("sentiment-analysis")
+classifier = pipeline("sentiment-analysis") # downloads a model already fine-tuned for sentiment
 result = classifier("I love this course!")
 print(f"Sentiment analysis result: {result}")
 
@@ -124,7 +127,7 @@ As our explorer and their apprentice grasp the intricacies of the Transformer, t
 
 *   **Unparalleled Parallelization:** Significantly faster training times on large datasets.
 *   **Better Long-Range Dependency Capture:** Self-attention allows the model to directly connect any two words in a sequence, regardless of their distance.
-*   **Foundation for Large Language Models:** Transformers are the architectural backbone of modern LLMs like GPT-3, BERT, and T5, which have revolutionized text generation, understanding, and many other AI applications.
+*   **Foundation for Large Language Models:** Transformers are the architectural backbone of LLMs, from early models such as BERT, GPT, and T5 to the chat assistants in use today, which have revolutionized text generation, understanding, and many other AI applications.
 
 This architectural shift has not only pushed the boundaries of what AI can do with language but has also inspired similar attention-based architectures in other domains, such as computer vision.
 
@@ -132,7 +135,7 @@ This architectural shift has not only pushed the boundaries of what AI can do wi
 
 With the sun setting on Day 13, our explorer and their apprentice have witnessed the grand unveiling of the Transformer, a technology that has reshaped the landscape of AI. They now understand the magic of self-attention and its ability to process information with unprecedented speed and depth.
 
-Tomorrow, this understanding will be crucial as we finally encounter the **Large Language Models (LLMs)** themselves. These are the giants of language, built upon the Transformer architecture, and capable of generating human-like text, answering complex questions, and performing a myriad of linguistic tasks. Prepare to meet these powerful entities, and begin to learn how to communicate with them effectively.
+Tomorrow, a weekend challenge will put the whole of Week 2 into practice. After that, this understanding will be crucial as we finally encounter the **Large Language Models (LLMs)** themselves. These are the giants of language, built upon the Transformer architecture, and capable of generating human-like text, answering complex questions, and performing a myriad of linguistic tasks. Prepare to meet these powerful entities, and begin to learn how to communicate with them effectively.
 
 ---
 
