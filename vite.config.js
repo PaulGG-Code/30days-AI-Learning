@@ -5,8 +5,6 @@ import { fileURLToPath } from 'url'
 
 // https://vite.dev/config/
 export default defineConfig({
-  // VITE_BASE=./ builds a copy that can live in any subfolder.
-  base: process.env.VITE_BASE || '/',
   plugins: [react(),tailwindcss()],
   resolve: {
     alias: {
