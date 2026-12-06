@@ -23,7 +23,7 @@ export default function SiteHeader({ onOpenRoute }) {
         </Link>
         <div className="ml-auto flex items-center gap-3 text-sm">
           <span className="text-ink-soft">
-            {completed.length} of {TOTAL_DAYS} days done
+            {completed.length} of {TOTAL_DAYS} lessons done
           </span>
           <span
             className="hidden h-2 w-28 overflow-hidden rounded-full bg-line sm:block"

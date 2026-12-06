@@ -48,7 +48,7 @@ export function toggleDay(day) {
 
 export function useProgress() {
   const completed = useSyncExternalStore(subscribe, () => cache)
-  // The first day not yet completed; null once all thirty are done.
+  // The first lesson not yet completed; null once every one is done.
   let next = null
   for (let d = 1; d <= TOTAL_DAYS; d++) {
     if (!completed.includes(d)) {

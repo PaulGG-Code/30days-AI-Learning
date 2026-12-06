@@ -90,9 +90,21 @@ Use the result to pick your next step:
 
 Whatever you build, apply the habits from Days 5, 25 and 27 to it: hold back test data, measure before you celebrate, and keep watching once it is in use.
 
+## Part Two: Twenty Deeper Lessons, Right Here
+
+The thirty-day route ends today, but the guide does not. Part two of this course holds twenty deeper lessons, numbered 31 to 50, grouped into five stages. You do not need to take them in order, and each one says which days it leans on.
+
+*   **Stage 1, stronger foundations (Lessons 31 to 34):** numpy and pandas in one sitting, decision trees and forests, building a stronger model with pipelines and tuning, and reinforcement learning.
+*   **Stage 2, build a model from scratch (Lessons 35 to 38):** a neural network in plain numpy, how to train one well, convolutional networks for images, and your own small autograd engine.
+*   **Stage 3, build a language model (Lessons 39 to 42):** from counting letters to a learned model, attention and a tiny transformer in numpy, the full recipe for training a small GPT, and efficient fine-tuning.
+*   **Stage 4, building with language models (Lessons 43 to 46):** retrieval over your own documents, evals, tools and agent safety, and how image and audio generators work.
+*   **Stage 5, from model to practice (Lessons 47 to 50):** explaining what a model learned, forecasting, recommender systems, and a capstone that takes one model from question to shipped.
+
+If the self-check above showed gaps, close them first. If it did not, pick the stage that matches what you want to build and start there.
+
 ## The Explorer’s Final Charge: Embrace the Journey
 
-As our 30-day course concludes, remember that the world of AI is not a destination, but a continuous journey of discovery, learning, and creation. You have taken the crucial first steps, building a solid foundation. The future of AI is being built right now, and with the knowledge and curiosity you possess, you are now part of that grand endeavor.
+As the thirty-day route concludes, remember that the world of AI is not a destination, but a continuous journey of discovery, learning, and creation. You have taken the crucial first steps, building a solid foundation. The future of AI is being built right now, and with the knowledge and curiosity you possess, you are now part of that grand endeavor.
 
 Embrace the challenges, celebrate the breakthroughs, and always remain curious. The most exciting discoveries often lie just beyond the horizon of what we currently understand. Go forth, explore, build, and contribute to a future where artificial intelligence truly serves to augment and elevate humanity.
 
@@ -102,8 +114,8 @@ Embrace the challenges, celebrate the breakthroughs, and always remain curious. 
 
 **End of Day 30**
 
-**Congratulations on completing your 30-day AI, LLM, and Agent journey!**
+**Congratulations on completing the thirty-day route through AI, LLMs and agents!**
 
-We hope this course has ignited your passion for AI and provided you with the knowledge and confidence to continue your exploration. The adventure has just begun!
+We hope it has given you the knowledge and confidence to keep exploring. When you are ready, Lesson 31 opens part two.
 
 

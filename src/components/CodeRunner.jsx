@@ -4,7 +4,9 @@ import { Play, RotateCcw } from 'lucide-react'
 const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.25.1/full/'
 // Libraries with no browser build: code that imports them has to run elsewhere.
 const NOT_IN_BROWSER = [
-  'tensorflow', 'keras', 'torch', 'transformers', 'datasets', 'evaluate', 'openai',
+  'tensorflow', 'keras', 'torch', 'torchvision', 'transformers', 'datasets', 'evaluate', 'openai',
+  'peft', 'accelerate', 'bitsandbytes', 'tiktoken', 'sentence_transformers', 'diffusers', 'anthropic',
+  'xgboost', 'lightgbm', 'gymnasium', 'gym',
   // these need downloads or network access the browser sandbox doesn't give Python
   'nltk', 'gensim', 'wordcloud', 'requests',
   'fastapi', 'flask', 'uvicorn',
