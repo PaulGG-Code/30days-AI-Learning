@@ -1,6 +1,11 @@
 """
 Day 25 Example: Train and Save a Simple Text Classifier (AG News)
 This script downloads the AG News dataset, trains a simple Keras model, saves it, loads it, and tests it.
+
+It needs TensorFlow, the Hugging Face `datasets` library and a network connection, so it cannot
+run in the browser. Copy it into Google Colab (or run it locally after
+`pip install tensorflow datasets scikit-learn matplotlib`).
+For a version of today's lesson that runs in the browser, see iris_pipeline_end_to_end.py.
 """
 import numpy as np
 import matplotlib.pyplot as plt
@@ -11,8 +16,6 @@ from tensorflow.keras.utils import to_categorical
 from tensorflow.keras.models import Sequential, load_model
 from tensorflow.keras.layers import Embedding, LSTM, Dense, Dropout
 from sklearn.metrics import classification_report, confusion_matrix, ConfusionMatrixDisplay
-from sklearn.model_selection import train_test_split
-import os
 
 # 1. Load AG News dataset
 print("Loading AG News dataset from Hugging Face...")
@@ -41,14 +44,15 @@ y_test = to_categorical(test_labels, num_classes=4)
 
 # 3. Build the model
 model = Sequential([
-    Embedding(max_words, 64, input_length=max_len),
+    Embedding(max_words, 64),
     LSTM(64, return_sequences=False),
     Dropout(0.3),
     Dense(32, activation='relu'),
     Dense(4, activation='softmax')
 ])
 model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy'])
-print(model.summary())
+model.build(input_shape=(None, max_len))
+model.summary()
 
 # 4. Train the model
 history = model.fit(X_train, y_train, epochs=5, batch_size=64, validation_split=0.1)
@@ -75,12 +79,12 @@ plt.tight_layout()
 plt.show()
 
 # 6. Save the model
-os.makedirs('examples/day-25/model', exist_ok=True)
-model.save('examples/day-25/model/agnews_text_classifier.h5')
-print("Model saved to examples/day-25/model/agnews_text_classifier.h5")
+model_path = 'agnews_text_classifier.keras'
+model.save(model_path)
+print(f"Model saved to {model_path}")
 
 # 7. Load the model and test
-loaded_model = load_model('examples/day-25/model/agnews_text_classifier.h5')
+loaded_model = load_model(model_path)
 y_pred_proba = loaded_model.predict(X_test)
 y_pred = np.argmax(y_pred_proba, axis=1)
 y_true = np.argmax(y_test, axis=1)
