@@ -3,7 +3,9 @@ import { Play, RotateCcw } from 'lucide-react'
 
 const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.25.1/full/'
 // Libraries with no browser build: code that imports them has to run elsewhere.
-const NOT_IN_BROWSER = ['tensorflow', 'keras', 'torch', 'transformers', 'datasets', 'evaluate', 'openai', 'fastapi']
+const NOT_IN_BROWSER = ['tensorflow', 'keras', 'torch', 'transformers', 'datasets', 'evaluate', 'openai', 'fastapi', 'flask', 'uvicorn']
+// These start a web server, which a notebook can't usefully host either.
+const SERVERS = ['fastapi', 'flask', 'uvicorn']
 const SCRATCH = 'print("Hello, explorer")\n'
 
 // A browser tab has no terminal, so input() asks through a dialog instead
@@ -58,6 +60,7 @@ export default function CodeRunner({ examples }) {
   const [code, setCode] = useState(starting)
   const [status, setStatus] = useState('idle') // idle | loading | running | done | error
   const [output, setOutput] = useState('')
+  const [copied, setCopied] = useState(false)
   const runId = useRef(0)
 
   useEffect(() => {
@@ -67,9 +70,21 @@ export default function CodeRunner({ examples }) {
   }, [starting])
 
   const blocked = blockedImports(code)
+  const needsServer = blocked.some((lib) => SERVERS.includes(lib))
   const busy = status === 'loading' || status === 'running'
 
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1600)
+    } catch {
+      // Clipboard blocked: the code can still be selected in the editor.
+    }
+  }
+
   async function run() {
+    if (blocked.length) return
     const id = ++runId.current
     setOutput('')
     setStatus('loading')
@@ -110,7 +125,12 @@ export default function CodeRunner({ examples }) {
         return
       }
       setStatus('error')
-      setOutput((out + String(err.message ?? err)).trimEnd())
+      const missing = err.type === 'ModuleNotFoundError' && /No module named '([^']+)'/.exec(String(err.message))
+      setOutput(
+        missing
+          ? `${out}This code needs the "${missing[1]}" library, which isn’t available in the browser. Copy the code into a Google Colab notebook or run it on your own computer.`
+          : (out + String(err.message ?? err)).trimEnd(),
+      )
     }
   }
 
@@ -133,11 +153,33 @@ export default function CodeRunner({ examples }) {
 
   return (
     <div className="max-w-[52rem]">
-      <p className="max-w-[40rem] text-ink-soft">
-        {examples.length
-          ? 'Edit the example and run it. Python runs in this browser tab, so nothing is installed and nothing is sent anywhere.'
-          : 'This day has no example file. Use the editor to try out ideas from the lesson; Python runs in this browser tab.'}
-      </p>
+      {blocked.length > 0 ? (
+        <p className="max-w-[40rem] rounded-lg border border-week-3 bg-week-3/20 px-4 py-3 text-[0.9375rem]">
+          This code can’t run here: it uses {blocked.join(', ')}, which a browser can’t load.{' '}
+          {needsServer ? (
+            'It starts a web server, so run it on your own computer with Python installed. The comment at the top of the file has the commands.'
+          ) : (
+            <>
+              Copy it into{' '}
+              <a
+                className="font-semibold underline underline-offset-2"
+                href="https://colab.research.google.com/#create=true"
+                target="_blank"
+                rel="noreferrer"
+              >
+                a new Google Colab notebook
+              </a>{' '}
+              to run it as written.
+            </>
+          )}
+        </p>
+      ) : (
+        <p className="max-w-[40rem] text-ink-soft">
+          {examples.length
+            ? 'Edit the example and run it. Python runs in this browser tab, so nothing is installed and nothing is sent anywhere.'
+            : 'This day has no example file. Use the editor to try out ideas from the lesson; Python runs in this browser tab.'}
+        </p>
+      )}
 
       {examples.length > 1 && (
         <label className="mt-5 flex flex-wrap items-center gap-2 text-sm font-semibold">
@@ -171,33 +213,24 @@ export default function CodeRunner({ examples }) {
         className="mt-4 block w-full resize-y rounded-[10px] border border-ink/40 bg-raised p-4 font-mono text-sm leading-relaxed [tab-size:4]"
       />
 
-      {blocked.length > 0 && (
-        <p className="mt-3 max-w-[40rem] rounded-lg border border-week-3 bg-week-3/20 px-4 py-3 text-[0.9375rem]">
-          This code imports {blocked.join(', ')}, which can’t run in a browser. Copy it into{' '}
-          <a
-            className="font-semibold underline underline-offset-2"
-            href="https://colab.research.google.com/#create=true"
-            target="_blank"
-            rel="noreferrer"
-          >
-            a new Google Colab notebook
-          </a>{' '}
-          to run it as written.
-        </p>
-      )}
-
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <button type="button" className="btn btn-solid" onClick={run} disabled={busy}>
-          <Play className="h-4 w-4" aria-hidden="true" />
-          {status === 'loading' ? 'Starting Python…' : status === 'running' ? 'Running…' : 'Run code'}
-        </button>
+        {blocked.length > 0 ? (
+          <button type="button" className="btn btn-solid" onClick={copy}>
+            {copied ? 'Copied' : 'Copy code'}
+          </button>
+        ) : (
+          <button type="button" className="btn btn-solid" onClick={run} disabled={busy}>
+            <Play className="h-4 w-4" aria-hidden="true" />
+            {status === 'loading' ? 'Starting Python…' : status === 'running' ? 'Running…' : 'Run code'}
+          </button>
+        )}
         {code !== starting && (
           <button type="button" className="btn btn-quiet" onClick={() => setCode(starting)}>
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Reset code
           </button>
         )}
-        <span className="text-sm text-ink-soft">Ctrl or ⌘ + Enter also runs it. The first run downloads Python (about 10 MB).</span>
+        {blocked.length === 0 && <span className="text-sm text-ink-soft">Ctrl or ⌘ + Enter also runs it. The first run downloads Python (about 10 MB).</span>}
       </div>
       {/\binput\s*\(/.test(code) && (
         <p className="mt-3 max-w-[40rem] text-[0.9375rem] text-ink-soft">
