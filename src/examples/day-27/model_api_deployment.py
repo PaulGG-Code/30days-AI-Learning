@@ -4,19 +4,22 @@ Day 27 Example: Model API Deployment with FastAPI (Real Model)
 This script demonstrates how to deploy a real scikit-learn ML model as a REST API using FastAPI.
 The model is trained on the Iris dataset at startup. The API accepts feature vectors and returns predictions.
 
-To run locally:
+This file starts a web server, so it cannot run in the browser. To run it on your own computer:
     pip install fastapi uvicorn scikit-learn
-    python examples/day-27/model_api_deployment.py
-Then in another terminal:
-    uvicorn examples.day-27.model_api_deployment:app --reload
+    cd src/examples/day-27
+    uvicorn model_api_deployment:app --reload
 
 You can then POST to http://127.0.0.1:8000/predict with JSON input, e.g.:
     {"features": [5.1, 3.5, 1.4, 0.2]}
+or open http://127.0.0.1:8000/docs for an interactive page that FastAPI generates for you.
+
+For the parts of deployment that do run in the browser (saving and reloading a model,
+validating inputs, checking for drift), see model_packaging_and_drift.py.
 
 This is a real-world deployment pattern, and can be extended with monitoring, versioning, and MLOps tools.
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List
 from sklearn.datasets import load_iris
@@ -46,10 +49,11 @@ def predict(request: PredictRequest):
     Predict endpoint: accepts a list of 4 features and returns a class prediction.
     """
     if len(request.features) != 4:
-        return {"prediction": -1, "class_name": "Invalid input: must provide 4 features for Iris dataset."}
+        # Reject bad input with a clear error instead of returning a fake prediction.
+        raise HTTPException(status_code=422, detail="Must provide exactly 4 features for the Iris dataset.")
     X = np.array(request.features).reshape(1, -1)
     pred = int(model.predict(X)[0])
-    class_name = iris.target_names[pred]
+    class_name = str(iris.target_names[pred])
     return PredictResponse(prediction=pred, class_name=class_name)
 
 # --- MLOps Notes ---
@@ -60,4 +64,6 @@ def predict(request: PredictRequest):
 # - Add authentication, rate limiting, and error handling
 # - Deploy to cloud (AWS, GCP, Azure) or on-premise infrastructure
 # - Set up CI/CD for automated testing and deployment
-# - Monitor for model/data drift and trigger retraining as needed 
+# - Monitor for model/data drift and trigger retraining as needed
+# - Keep the previous model version so you can roll back quickly if the new one misbehaves
+ 

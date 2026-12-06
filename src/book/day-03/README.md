@@ -53,7 +53,7 @@ predicted_score = model.predict(new_hours)
 print(f"Predicted score for 7.5 hours of study: {predicted_score[0]:.2f}")
 ```
 
-*Storytelling Element: Our apprentice learns to predict the trajectory of a thrown stone, drawing a smooth arc through the air based on past throws.*
+*Storytelling Element: Our apprentice learns to predict how far a stone will travel from how hard it is thrown, drawing a straight line through the record of past throws.*
 
 
 
@@ -73,10 +73,11 @@ In classification tasks, our AI apprentice learns to assign an input to one of s
 
 Despite its name, **logistic regression** is a classification algorithm. It's used when the output variable is categorical. Instead of predicting a continuous value, it predicts the probability that an input belongs to a particular class. This probability is then converted into a class prediction.
 
-**Example:** Predicting whether a customer will click on an advertisement (Yes/No) based on their age and income. Logistic regression would output a probability (e.g., 0.8 for clicking), which can then be thresholded to make a binary decision.
+**Example:** Predicting whether a customer will click on an advertisement (Yes/No) based on their age and income. Logistic regression would output a probability (e.g., 0.8 for clicking), which can then be thresholded to make a binary decision. The code below does the same thing for a different question: will a student pass or fail, given their hours of study and sleep?
 
 ```python
 # Conceptual Python code for Logistic Regression (using scikit-learn)
+import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
@@ -123,7 +124,7 @@ The magic of supervised learning lies in its iterative process of learning from 
 1.  **Data Input:** The algorithm receives a set of input features and their corresponding correct labels.
 2.  **Prediction:** Based on its current understanding (its internal model), the algorithm makes a prediction for the given input.
 3.  **Error Calculation:** The algorithm compares its prediction to the actual correct label. The difference between the prediction and the actual label is the "error" or "loss."
-4.  **Model Adjustment:** The algorithm then adjusts its internal parameters (e.g., the slope and intercept of a line in linear regression, or the weights in a neural network) in a way that reduces this error. This adjustment is guided by an "optimization algorithm" (like gradient descent, which we'll touch upon later).
+4.  **Model Adjustment:** The algorithm then adjusts its internal parameters (e.g., the slope and intercept of a line in linear regression, or the weights in a neural network) in a way that reduces this error. This adjustment is guided by an "optimization algorithm" (like gradient descent, explained in plain language below).
 5.  **Iteration:** Steps 1-4 are repeated many times, with the algorithm continuously refining its parameters, until the error is minimized or a satisfactory level of performance is achieved.
 
 This process of continuous refinement, driven by feedback from labeled data, is what allows supervised learning models to become increasingly accurate over time. It's a powerful feedback loop that mimics how humans learn from experience and correction.
@@ -134,7 +135,36 @@ As our explorer observes the apprentice AI diligently learning from its examples
 
 This highlights a critical challenge in supervised learning: **data labeling**. For many real-world problems, obtaining large amounts of accurately labeled data can be expensive, time-consuming, and sometimes even require specialized human expertise. This is why techniques like active learning (where the algorithm intelligently asks for labels for the most informative data points) and semi-supervised learning (which combines small amounts of labeled data with large amounts of unlabeled data) are active areas of research.
 
-Furthermore, the concept of **generalization** is vital. A supervised model must not only perform well on the data it was trained on but also on *new, unseen data*. If a model only memorizes the training examples without truly understanding the underlying patterns, it will fail when presented with novel situations. This phenomenon, known as **overfitting**, is a common pitfall we will explore in more detail later.
+Furthermore, the concept of **generalization** is vital. A supervised model must not only perform well on the data it was trained on but also on *new, unseen data*. If a model only memorizes the training examples without truly understanding the underlying patterns, it will fail when presented with novel situations. This phenomenon, known as **overfitting**, is a common pitfall. The next section shows the simple habit that exposes it, and Day 5 explores it in more detail.
+
+## Holding Data Back: Why We Split Before We Train
+
+The logistic regression code above quietly did something important: it called `train_test_split`. Our explorer should not let that pass without a word.
+
+If we judge the apprentice on the very examples it studied, we learn nothing. A model that has simply memorized its examples would score perfectly and still be useless on anything new. So before training we set part of the labeled data aside:
+
+*   The **training set** (often 70-80% of the data) is what the model learns from.
+*   The **test set** (the rest) is locked away until the end. The model never sees it during training, so its score on the test set is an honest estimate of how it will do on new data.
+
+In the code, `test_size=0.3` keeps 30% of the examples for testing, and `random_state=42` makes the random shuffle repeatable so you get the same split every time.
+
+Comparing the two scores is how overfitting is caught. A high score on the training set and a much lower one on the test set means the model memorized rather than learned. Low scores on both mean the model is too simple for the problem, which is called **underfitting**.
+
+One more piece appears on Day 5. When we want to try several versions of a model and pick the best, we need a third slice, the **validation set**, to make that choice, so that the test set stays untouched for the final verdict. With only ten examples, as in our toy code, a test score means very little; real projects use hundreds or thousands.
+
+## Gradient Descent in Plain Language: Walking Downhill in the Fog
+
+Step 4 of the learning process said the model "adjusts its parameters to reduce the error". How does it know which way to adjust? The most common answer is **gradient descent**.
+
+Imagine our explorer on a hillside in thick fog, trying to reach the valley floor. They cannot see the valley, but they can feel the slope under their feet. So they take a step in the direction that goes down most steeply, feel the slope again, and repeat. Eventually the ground is flat and they stop.
+
+For a model, the height of the hill is the **loss** (how wrong the predictions are), and the explorer's position is the current value of the parameters, such as the slope and intercept of a line. The **gradient** is the slope of the loss: it says, for each parameter, whether nudging it up would make the loss larger or smaller, and by how much. Gradient descent nudges every parameter a little in the direction that lowers the loss:
+
+`new value = old value - learning rate × gradient`
+
+The **learning rate** is the size of the step. Too small and the walk takes forever. Too large and the explorer leaps across the valley and may climb the other side, so the loss bounces around or even grows.
+
+A tiny example: suppose the loss is `(w - 3)²`, which is lowest at `w = 3`. Its gradient is `2 × (w - 3)`. Start at `w = 0` with a learning rate of 0.1. The gradient is -6, so `w` becomes `0 - 0.1 × (-6) = 0.6`. The next step gives 1.08, then 1.46, creeping towards 3 in smaller and smaller steps as the slope flattens. Neural networks (Day 6) learn in exactly this way, only with millions of parameters instead of one.
 
 ## The Journey Continues: Towards Uncharted Patterns
 

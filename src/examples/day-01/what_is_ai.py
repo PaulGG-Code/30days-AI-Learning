@@ -16,7 +16,7 @@ def ai_expert_system(symptoms):
 
 if __name__ == "__main__":
     print("--- Simple Rule-Based AI (Expert System) ---")
-    print("Describe your symptoms (comma-separated):")
+    print("Describe your symptoms (comma-separated, e.g. fever, cough, body ache):")
     user_input = input().lower()
     symptoms = [s.strip() for s in user_input.split(',')]
     result = ai_expert_system(symptoms)

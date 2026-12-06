@@ -9,6 +9,10 @@ This script demonstrates a simple ReAct-style agent loop using OpenAI's GPT mode
 
 Requires: openai>=1.0.0, requests
 Set your OpenAI API key as the environment variable OPENAI_API_KEY.
+Optionally set OPENAI_MODEL to the chat model you want to use.
+
+This file needs a network connection and an API key, so it cannot run in the
+browser. See react_trace_scripted.py for a version of the same loop that does.
 """
 
 import os
@@ -19,16 +23,17 @@ import re
 # --- Tools ---
 def search_tool(query):
     """Uses DuckDuckGo Instant Answer API to get a short answer."""
-    url = f"https://api.duckduckgo.com/?q={query}&format=json&no_redirect=1&no_html=1"
+    url = "https://api.duckduckgo.com/"
+    params = {"q": query, "format": "json", "no_redirect": 1, "no_html": 1}
     try:
-        resp = requests.get(url, timeout=5)
+        resp = requests.get(url, params=params, timeout=5)  # params are URL-encoded for us
         resp.raise_for_status()
         data = resp.json()
         answer = data.get('AbstractText') or data.get('Answer') or data.get('Definition')
         if answer:
             return answer
         topics = data.get('RelatedTopics')
-        if topics and isinstance(topics, list) and 'Text' in topics[0]:
+        if topics and isinstance(topics, list) and isinstance(topics[0], dict) and 'Text' in topics[0]:
             return topics[0]['Text']
         return "No answer found."
     except Exception as e:
@@ -63,51 +68,55 @@ Action: finish("The capital of France is Paris and 2 plus 2 is 4.")
 """
 
 # --- Agent Loop ---
-def gpt_react_agent(user_input, max_steps=5, model="gpt-3.5-turbo"):
+# Model names change over time: set OPENAI_MODEL to any current chat model.
+DEFAULT_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+
+def gpt_react_agent(user_input, max_steps=5, model=DEFAULT_MODEL):
     print(f"User: {user_input}\n")
     client = openai.OpenAI()  # Uses OPENAI_API_KEY from environment
-    messages = [
-        {"role": "system", "content": (
-            "You are a helpful agent that can use tools to answer complex questions. "
-            "For each step, think out loud (Thought), then choose an action in the format Action: tool_name(input). "
-            "After the action, you will receive an Observation. "
-            "Repeat Thought -> Action -> Observation until you can answer the user's question. "
-            "When you are done, respond with Action: finish(final_answer). "
-            "Available tools: search, calculator.\n" + FEW_SHOT
-        )}
-    ]
-    messages.append({"role": "user", "content": f"User question: {user_input}"})
-    scratchpad = []
+    system_message = (
+        "You are a helpful agent that can use tools to answer complex questions. "
+        "For each step, think out loud (Thought), then choose an action in the format Action: tool_name(input). "
+        "After the action, you will receive an Observation. "
+        "Repeat Thought -> Action -> Observation until you can answer the user's question. "
+        "When you are done, respond with Action: finish(final_answer). "
+        "Available tools: search, calculator.\n" + FEW_SHOT
+    )
+    scratchpad = []  # the Thought / Action / Observation lines so far
     for step in range(max_steps):
-        # Add scratchpad to the conversation
-        for entry in scratchpad:
-            messages.append({"role": "assistant", "content": entry})
-        # Add the next Thought prompt
-        messages.append({"role": "assistant", "content": "Thought:"})
-        # Get LLM output
+        # Rebuild the prompt each step: the question plus the whole scratchpad so far
+        prompt = f"User question: {user_input}\n" + "\n".join(scratchpad)
+        messages = [
+            {"role": "system", "content": system_message},
+            {"role": "user", "content": prompt + "\nThought:"},
+        ]
+        # Get LLM output. Stop before "Observation:" so the model cannot invent
+        # the tool result itself; the real result comes from running the tool.
         response = client.chat.completions.create(
             model=model,
             messages=messages,
             temperature=0,
             max_tokens=256,
-            stop=None
+            stop=["Observation:"]
         )
-        llm_out = response.choices[0].message.content
+        llm_out = response.choices[0].message.content or ""
         new_lines = llm_out.strip().splitlines()
         if not new_lines:
             print(f"[Agent Error] LLM did not return output. Raw output: {repr(llm_out)}")
             break
         thought = new_lines[0].strip()
+        if thought.startswith("Thought:"):
+            thought = thought[len("Thought:"):].strip()
         action_line = None
 
         # Check if the thought line contains an embedded Action:
         if "Action:" in thought:
             thought_split = thought.split("Action:", 1)
             thought = thought_split[0].strip()
-            action_line = "Action:" + thought_split[1].strip()
+            action_line = "Action: " + thought_split[1].strip()
         else:
             # Look for Action: in subsequent lines
-            action_line = next((l for l in new_lines[1:] if l.startswith("Action:")), None)
+            action_line = next((l.strip() for l in new_lines[1:] if l.strip().startswith("Action:")), None)
 
         print(f"Thought: {thought}")
         if not action_line:
@@ -124,6 +133,10 @@ def gpt_react_agent(user_input, max_steps=5, model="gpt-3.5-turbo"):
         tool, arg = m.group(1), m.group(2)
         tool = tool.strip().lower()
         arg = arg.strip().strip('"')
+        if tool == "finish":
+            # The special action that ends the loop
+            print(f"\nFinal answer: {arg}")
+            return arg
         if tool not in TOOLS:
             obs = f"[Unknown tool: {tool}]"
         else:
@@ -132,6 +145,7 @@ def gpt_react_agent(user_input, max_steps=5, model="gpt-3.5-turbo"):
         scratchpad.append(f"Observation: {obs}")
     else:
         print("[Agent Error] Reached step limit without finishing.")
+    return None
 
 if __name__ == "__main__":
     user_input = "What is the population of Paris, and what is 5 times that number?"

@@ -53,6 +53,9 @@ Key text preprocessing steps include:
 # Conceptual Python code for Tokenization (using NLTK)
 from nltk.tokenize import word_tokenize, sent_tokenize
 
+# You might need to download the tokenizer data first: nltk.download('punkt_tab')
+# (older NLTK versions call it 'punkt')
+
 text = "Hello world! How are you doing today?"
 
 # Word tokenization
@@ -94,7 +97,7 @@ print(f"Lowercased text: {lowercased_text}")
 import string
 
 text = "Hello, world! How are you?"
-text_no_punct = text.translate(str.maketrans(\'\', \'\', string.punctuation))
+text_no_punct = text.translate(str.maketrans('', '', string.punctuation))
 print(f"Text without punctuation: {text_no_punct}")
 ```
 
@@ -111,8 +114,8 @@ print(f"Text without punctuation: {text_no_punct}")
 ```python
 from nltk.corpus import stopwords
 
-# You might need to download stopwords first: nltk.download(\'stopwords\')
-stop_words = set(stopwords.words(\'english\'))
+# You might need to download stopwords first: nltk.download('stopwords')
+stop_words = set(stopwords.words('english'))
 
 text = "The quick brown fox jumps over the lazy dog."
 words = word_tokenize(text.lower())
@@ -128,14 +131,14 @@ print(f"Filtered words (no stop words): {filtered_words}")
 
 Many words in a language are variations of a common root word (e.g., "run," "running," "ran" all derive from "run"). **Stemming** and **lemmatization** are techniques to reduce words to their base or root form, which helps in treating different forms of a word as the same, thus reducing vocabulary size and improving model generalization.
 
-*   **Stemming:** A crude heuristic process that chops off the ends of words, often resulting in non-dictionary words. For example, "running" becomes "runn."
+*   **Stemming:** A crude heuristic process that chops off the ends of words, often resulting in non-dictionary words. For example, "studies" becomes "studi" and "easily" becomes "easili."
 *   **Lemmatization:** A more sophisticated process that uses vocabulary and morphological analysis to return the base or dictionary form of a word (the lemma). For example, "running" becomes "run," and "better" becomes "good."
 
 ```python
 from nltk.stem import PorterStemmer, WordNetLemmatizer
 from nltk.corpus import wordnet
 
-# You might need to download these first: nltk.download(\'punkt\'), nltk.download(\'wordnet\'), nltk.download(\'omw-1.4\')
+# You might need to download these first: nltk.download('wordnet'), nltk.download('omw-1.4')
 
 stemmer = PorterStemmer()
 lemmatizer = WordNetLemmatizer()
@@ -166,7 +169,8 @@ print(f"Lemmatization \"{word3}\": {lemmatizer.lemmatize(word3, pos=wordnet.ADJ)
 ```python
 from nltk import pos_tag
 
-# You might need to download this first: nltk.download(\'averaged_perceptron_tagger\')
+# You might need to download this first: nltk.download('averaged_perceptron_tagger_eng')
+# (older NLTK versions call it 'averaged_perceptron_tagger')
 
 text = "The quick brown fox jumps over the lazy dog."
 words = word_tokenize(text)
@@ -182,7 +186,7 @@ print(f"POS Tags: {pos_tags}")
 
 **Named Entity Recognition (NER)** is a subtask of information extraction that seeks to locate and classify named entities in text into predefined categories such as person names, organizations, locations, medical codes, time expressions, quantities, monetary values, percentages, etc. It's crucial for understanding the core subjects of a text.
 
-*   **Example:** "Apple (ORG) is looking at buying U.K. (LOC) startup for $1 billion (MONEY)."
+*   **Example:** "Apple (ORG) is looking at buying U.K. (GPE) startup for $1 billion (MONEY)." (spaCy uses GPE, "geopolitical entity," for countries, cities, and states.)
 
 ```python
 # Conceptual Python code for NER (using spaCy)
@@ -202,6 +206,31 @@ for ent in doc.ents:
 *Storytelling Element: The apprentice learns to pick out the most important characters, places, and treasures from the narrative, highlighting them for special attention.*
 
 
+
+## Subword Tokens: How Modern Models Split Text
+
+Splitting text into whole words has a weakness: what should the apprentice do with a word it has never seen, such as "unfriendliness", a typo, or a brand-new name? A word-level vocabulary must either grow without limit or replace every unknown word with a single "unknown" token, throwing its meaning away.
+
+Modern language models solve this with **subword tokenization**. The vocabulary holds common whole words plus frequent word *pieces*, so a rare word is assembled from parts the model already knows:
+
+*   "unfriendliness" might become ["un", "friend", "li", "ness"]
+*   "tokenization" might become ["token", "ization"]
+
+A widely used method, **Byte-Pair Encoding (BPE)**, learns these pieces from data. It starts with single characters, then repeatedly merges the pair of neighbouring symbols that occurs most often, until the vocabulary reaches a chosen size (typically tens of thousands of tokens). Frequent words end up as one token; rare words are spelled out from several. Nothing is ever "unknown", because in the worst case a word falls back to individual characters.
+
+This is why you will hear the capacity and cost of large language models measured in *tokens* rather than words: in English, one token is roughly three-quarters of a word on average.
+
+One more thing changes with these models. The classic clean-up steps above (lowercasing, removing punctuation and stop words, stemming) were designed for simpler models that count words. Large neural language models usually skip them and read the text almost raw, because capital letters, punctuation, and little words like "not" carry meaning that they are able to use.
+
+*Storytelling Element: Faced with an unfamiliar word carved on a temple wall, the apprentice no longer gives up. It recognizes familiar fragments, a prefix here, a root there, and pieces the meaning together.*
+
+## From Tokens to Numbers: The Bag-of-Words
+
+Tokens are still text, and a model needs numbers. The simplest bridge is the **bag-of-words**: list every distinct word in your collection of documents (the vocabulary), then describe each document by counting how many times each vocabulary word appears in it.
+
+With the vocabulary ["cat", "dog", "sat", "the"], the sentence "the cat sat" becomes `[1, 0, 1, 1]` and "the dog sat" becomes `[0, 1, 1, 1]`. Every document is now a row of numbers of the same length, which any classifier from Week 1 can learn from. A popular refinement, **TF-IDF**, scales the counts down for words that appear in almost every document (like "the") so that rarer, more informative words stand out.
+
+The name tells you the weakness: the words are thrown into a bag and their order is lost. "Dog bites man" and "man bites dog" receive exactly the same numbers. A bag-of-words also treats "good" and "great" as unrelated columns. Tomorrow's topic, word embeddings, addresses that second problem.
 
 ## The Explorer's Realization: The Art of Linguistic Preparation
 

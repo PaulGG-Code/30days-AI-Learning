@@ -128,7 +128,7 @@ For regression problems, where the AI predicts a continuous numerical value, we 
 
 Formula: `MAE = (1/n) * Σ|actual - predicted|`
 
-*   **When to use:** MAE is robust to outliers and provides a clear interpretation of the average error in the same units as the output variable.
+*   **When to use:** MAE is less sensitive to outliers than MSE and provides a clear interpretation of the average error in the same units as the output variable.
 
 ### 2. Mean Squared Error (MSE): Penalizing Larger Errors More
 
@@ -190,7 +190,7 @@ Even with the right metrics, our AI apprentice can stumble. Two common and criti
     *   **More Data:** The best solution, if feasible.
     *   **Feature Selection/Engineering:** Reduce the number of features or create more meaningful ones.
     *   **Regularization:** Add a penalty to the model for complexity (e.g., L1/L2 regularization).
-    *   **Cross-Validation:** A technique to get a more robust estimate of model performance (we will cover this later).
+    *   **Cross-Validation:** This does not cure overfitting, but it gives a more robust estimate of model performance, which makes overfitting easier to spot (see the section on cross-validation below).
     *   **Early Stopping:** Stop training when performance on the validation set starts to degrade.
 
 ### Underfitting: Failing to Learn Enough
@@ -208,6 +208,32 @@ Even with the right metrics, our AI apprentice can stumble. Two common and criti
 *Storytelling Element: The master craftsman observes the apprentice. Sometimes, the apprentice meticulously copies every scratch and imperfection (overfitting). Other times, they produce a crude, overly simplified replica that misses the essence (underfitting). The master teaches them to find the balance.*
 
 
+
+## Cross-Validation: Many Small Exams Instead of One
+
+A single train/test split has a weakness: the score depends on which examples happened to land in the test set. With a small dataset, a lucky or unlucky split can move the score by several points. **K-fold cross-validation** is the craftsman's way of measuring more than once.
+
+1.  Shuffle the data and cut it into `k` equal parts, called **folds** (5 and 10 are common choices).
+2.  Train the model on `k - 1` folds and evaluate it on the one fold left out.
+3.  Repeat `k` times, so that every fold takes one turn as the evaluation set.
+4.  Report the average of the `k` scores, and look at how much they vary.
+
+Every example is used for evaluation exactly once and for training `k - 1` times, so no data is wasted, and the spread of the scores tells us how much to trust the average. The cost is time: the model is trained `k` times instead of once.
+
+```python
+from sklearn.datasets import load_iris
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+
+X, y = load_iris(return_X_y=True)
+model = LogisticRegression(max_iter=1000)
+
+scores = cross_val_score(model, X, y, cv=5)  # 5 folds, 5 accuracy scores
+print("Score on each fold:", scores.round(2))
+print(f"Average accuracy: {scores.mean():.2f}")
+```
+
+Cross-validation usually plays the role of the validation set: it is how we compare models and tune hyperparameters. The test set still stays locked away for the one final exam.
 
 ## The Explorer's Wisdom: The Art of Balanced Evaluation
 

@@ -15,7 +15,7 @@ The field of AI is a hotbed of innovation, with several key trends driving its r
 
 ### 1. Multimodality: Beyond Text and Images
 
-While current LLMs excel at text, and CNNs at images, the future of AI is increasingly **multimodal**. This means models that can seamlessly process and integrate information from multiple modalities – text, images, audio, video, and even sensor data – to achieve a more holistic understanding of the world.
+The first LLMs worked only with text, and CNNs only with images, but AI is increasingly **multimodal**. This means models that can seamlessly process and integrate information from multiple modalities – text, images, audio, video, and even sensor data – to achieve a more holistic understanding of the world.
 
 *   **Examples:**
     *   Models that can generate video from text descriptions.
@@ -30,9 +30,9 @@ While current LLMs excel at text, and CNNs at images, the future of AI is increa
 
 ### 2. Foundation Models and General AI
 
-The concept of **Foundation Models** (like LLMs, but also extending to other modalities) is gaining traction. These are very large models trained on broad data at scale, designed to be adaptable to a wide range of downstream tasks. The idea is that a single, powerful foundation model can be fine-tuned or prompted for numerous applications, rather than building specialized models from scratch.
+The concept of **Foundation Models** (like LLMs, but also extending to other modalities) has become central to modern AI. These are very large models trained on broad data at scale, designed to be adaptable to a wide range of downstream tasks. The idea is that a single, powerful foundation model can be fine-tuned or prompted for numerous applications, rather than building specialized models from scratch.
 
-*   **Impact:** Accelerates AI development, democratizes access to advanced AI capabilities, and moves us closer to **Artificial General Intelligence (AGI)** – AI that can understand, learn, and apply intelligence across a wide range of tasks, similar to human cognitive abilities.
+*   **Impact:** Accelerates AI development, widens access to advanced AI capabilities, and fuels the debate about **Artificial General Intelligence (AGI)** – AI that can understand, learn, and apply intelligence across a wide range of tasks, similar to human cognitive abilities. Whether and when AGI will be reached, and even how to define it, remains disputed among experts.
 
 *Storytelling Element: The oracle, instead of being trained for a single prophecy, is now imbued with a universal understanding, capable of adapting its wisdom to any question, from the smallest riddle to the grandest cosmic mystery.*
 
@@ -40,7 +40,7 @@ The concept of **Foundation Models** (like LLMs, but also extending to other mod
 
 ### 3. Continual Learning and Adaptive AI
 
-Most current AI models are static once trained. **Continual learning** (or lifelong learning) aims to enable AI systems to learn continuously from new data over time, without forgetting previously learned knowledge. This is crucial for agents operating in dynamic environments.
+Most AI models are static once trained: their weights do not change as they are used. **Continual learning** (or lifelong learning) aims to enable AI systems to learn continuously from new data over time, without forgetting previously learned knowledge. This is crucial for agents operating in dynamic environments.
 
 *   **Impact:** Creates more robust, flexible, and up-to-date AI systems that can adapt to changing circumstances and new information without requiring complete retraining.
 
@@ -62,7 +62,7 @@ As AI systems become more powerful and pervasive, the demand for transparency, i
 
 AI is increasingly being used as a powerful tool for accelerating scientific discovery, from drug design and material science to climate modeling and astrophysics.
 
-*   **Examples:** AlphaFold (predicting protein structures), AI-driven drug discovery platforms, AI for optimizing fusion reactors.
+*   **Examples:** AlphaFold (predicting protein structures), AI-driven drug discovery platforms, AI for controlling the plasma in fusion experiments.
 *   **Impact:** Revolutionizes research methodologies, enables breakthroughs in complex scientific problems, and accelerates the pace of innovation.
 
 *Storytelling Element: The oracle, once a source of ancient wisdom, now collaborates with the greatest alchemists and astronomers, using its immense intellect to unlock the deepest secrets of the universe and accelerate the pace of discovery.*
@@ -92,6 +92,16 @@ Despite the rapid progress, several significant challenges remain:
 7.  **Alignment Problem:** Ensuring that AI systems, especially highly autonomous ones, operate in alignment with human values and intentions, particularly as they become more intelligent and capable.
 8.  **Energy Consumption:** The environmental impact of training and running large AI models is a growing concern.
 
+## Why Scale Is Expensive: A Little Arithmetic
+
+Two of the challenges above, computational cost and energy, come down to simple arithmetic that our explorer can do by hand.
+
+A transformer (Day 13) is described by its **depth** (number of layers) and its **width** (the length of the vector that represents each token). The number of parameters grows in proportion to depth, but with the *square* of width, because each layer is made of weight matrices that are roughly width by width. Double the number of layers and the model roughly doubles in size; double the width and it roughly quadruples. This is how models climbed from millions of parameters to billions and beyond.
+
+Every parameter is a number that must be stored and used in calculations. At 16 bits each, a model with 10 billion parameters needs about 20 gigabytes of memory just to be loaded, more than most phones or laptops can spare. This is why Edge AI relies on smaller models and on **quantization**, which stores each parameter with fewer bits at a small cost in accuracy.
+
+Input length matters too. Attention compares every token with every other token, so the work grows with the square of the input length: a prompt ten times longer needs about a hundred times as many comparisons. Much current research aims at bending these curves, getting the same ability from fewer parameters, fewer bits, or less computation.
+
 ## The Explorer’s Reflection: A Future to Build
 
 As our explorer and their apprentice conclude their glimpse into the future, they realize that the journey of AI is far from over. The coming decades promise even more profound transformations, driven by relentless innovation and a deeper understanding of intelligence itself. The challenges are significant, but so too are the opportunities.
@@ -106,7 +116,7 @@ Tomorrow, our journey will take a hands-on turn as we begin to explore **how to 
 
 ---
 
-*"The best way to predict the future is to create it." - Peter Drucker*
+*"The best way to predict the future is to create it." - often attributed to Peter Drucker*
 
 **End of Day 24**
 

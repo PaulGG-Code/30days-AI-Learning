@@ -22,7 +22,7 @@ idx2char = {i: c for i, c in enumerate(chars)}
 
 # Prepare input sequences and targets
 seq_length = 40
-step = 3
+step = 1
 sentences = []
 next_chars = []
 for i in range(0, len(text) - seq_length, step):
@@ -43,8 +43,9 @@ model = models.Sequential([
 ])
 model.compile(optimizer='adam', loss='categorical_crossentropy')
 
-# Train the model
-history = model.fit(X, y, batch_size=64, epochs=20)
+# Train the model. The corpus is tiny, so we need many passes over it;
+# with only a few epochs the model produces gibberish. Takes about a minute.
+history = model.fit(X, y, batch_size=16, epochs=250, verbose=0)
 
 # Plot training loss curve
 plt.figure(figsize=(7,4))
@@ -81,7 +82,9 @@ def generate_text(seed, length=200, temperature=0.5):
 
 # Generate sample text
 seed_text = text[:seq_length]
-generated_text = generate_text(seed_text, length=300, temperature=0.5)
+# With such a small corpus the model mostly memorises it: expect it to continue
+# the seed with the original text. A real model needs far more text to generalise.
+generated_text = generate_text(seed_text, length=140, temperature=0.5)
 print("\n--- Generated Text ---")
 print(generated_text)
 

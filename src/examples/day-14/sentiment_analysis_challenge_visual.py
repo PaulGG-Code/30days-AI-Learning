@@ -1,6 +1,6 @@
 """
 Day 14 Advanced Example: Sentiment Analysis Challenge with Visualizations
-This script builds a sentiment analysis model with pre-trained embeddings and visualizes training, embeddings, and results.
+This script builds a sentiment analysis model with simulated (random) "pre-trained" embeddings and visualizes training, embeddings, and results.
 """
 import numpy as np
 import matplotlib.pyplot as plt
@@ -8,12 +8,17 @@ from tensorflow.keras.preprocessing.text import Tokenizer
 from tensorflow.keras.preprocessing.sequence import pad_sequences
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Embedding, LSTM, Dense
+from tensorflow.keras.initializers import Constant
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import classification_report, confusion_matrix, ConfusionMatrixDisplay
 import re
 import string
+import nltk
 from nltk.corpus import stopwords
 from sklearn.decomposition import PCA
+
+nltk.download('stopwords')  # the stop word list has to be downloaded once
+np.random.seed(42)          # same simulated embeddings on every run
 
 # --- 1. Prepare Data (Small Custom Dataset for Demonstration) ---
 texts = [
@@ -36,8 +41,6 @@ def preprocess_text(text):
     words = [word for word in words if word not in stop_words]
     return " ".join(words)
 
-import nltk
-nltk.download('stopwords')
 preprocessed_texts = [preprocess_text(text) for text in texts]
 
 # --- 3. Simulate Pre-trained Word Embeddings ---
@@ -66,7 +69,7 @@ X_train, X_test, y_train, y_test = train_test_split(padded_sequences, labels, te
 
 # --- 6. Build and Train Model ---
 model = Sequential([
-    Embedding(len(word_index) + 1, embedding_dim, weights=[embedding_matrix], input_length=max_sequence_length, trainable=False),
+    Embedding(len(word_index) + 1, embedding_dim, embeddings_initializer=Constant(embedding_matrix), trainable=False),
     LSTM(32),
     Dense(1, activation='sigmoid')
 ])
@@ -114,8 +117,8 @@ plt.show()
 # --- 9. Evaluate and Show Confusion Matrix ---
 y_pred_proba = model.predict(X_test, verbose=0)
 y_pred = (y_pred_proba > 0.5).astype(int)
-print(classification_report(y_test, y_pred))
-cm = confusion_matrix(y_test, y_pred)
+print(classification_report(y_test, y_pred, zero_division=0))
+cm = confusion_matrix(y_test, y_pred, labels=[0, 1])
 disp = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=['Negative', 'Positive'])
 disp.plot(cmap='Blues')
 plt.title('Confusion Matrix')

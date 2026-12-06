@@ -59,7 +59,7 @@ Fine-tuning a large language model can still be computationally intensive, but l
 
 ```python
 # Conceptual Python code for Fine-tuning (using Hugging Face Transformers)
-from transformers import AutoTokenizer, AutoModelForSequenceClassification, TrainingArguments, Trainer
+from transformers import AutoTokenizer, AutoModelForSequenceClassification, DataCollatorWithPadding, TrainingArguments, Trainer
 from datasets import Dataset # Assuming you have your data loaded into a Hugging Face Dataset
 import numpy as np
 import evaluate # For metrics
@@ -101,7 +101,7 @@ training_args = TrainingArguments(
     per_device_eval_batch_size=8,
     num_train_epochs=3,
     weight_decay=0.01,
-    evaluation_strategy="epoch",
+    eval_strategy="epoch", # called evaluation_strategy in transformers older than 4.41
     save_strategy="epoch",
     load_best_model_at_end=True,
     metric_for_best_model="accuracy",
@@ -120,13 +120,12 @@ trainer = Trainer(
     args=training_args,
     train_dataset=train_dataset,
     eval_dataset=test_dataset,
-    tokenizer=tokenizer,
+    data_collator=DataCollatorWithPadding(tokenizer), # pads each batch to the same length
     compute_metrics=compute_metrics,
 )
 
-print("\nStarting fine-tuning...")
+print("\nTrainer is ready. Uncomment the next line to start fine-tuning.")
 # trainer.train()
-print("Fine-tuning complete.")
 
 # --- 5. Evaluation (after training) ---
 # results = trainer.evaluate()
@@ -139,6 +138,24 @@ print("Fine-tuning complete.")
 ```
 
 This conceptual code outlines the typical fine-tuning workflow: prepare your data, load a pre-trained model and tokenizer, define training arguments, set up a `Trainer` object, and then call `train()`. The `evaluate()` method can be used to assess performance on the test set.
+
+## Lighter Ways to Customize: LoRA and Retrieval
+
+Updating every weight of a model with billions of parameters ("full fine-tuning") needs a lot of memory, and it produces a complete new copy of the model for every task. Two ideas make customization much lighter.
+
+**Parameter-efficient fine-tuning (PEFT).** Instead of changing all the weights, freeze them and train a small number of new ones. The best-known method is **LoRA** (Low-Rank Adaptation). For a large weight matrix `W`, LoRA leaves `W` untouched and learns two thin matrices `A` and `B` whose product is added to it: the model uses `W + B·A`. If `W` has 1,000 rows and 1,000 columns, it holds 1,000,000 numbers. With a rank of 8, `B` is 1,000 × 8 and `A` is 8 × 1,000: only 16,000 numbers to train, under 2% of the original. The result is a small "adapter" file that can be stored, shared, and swapped, while the base model stays the same. Because the original weights are frozen, the model is also less likely to forget what it already knew.
+
+**Retrieval instead of training.** Fine-tuning is a poor way to teach a model *facts*, especially facts that change. For questions about your company's documents or this week's prices, it is usually better to look up the relevant passages at question time and place them in the prompt. This is called **retrieval-augmented generation (RAG)**. Updating the knowledge then means updating the documents, with no training at all, and the answer can point to its sources.
+
+A useful rule of thumb:
+
+*   Start with **prompting**. It is the cheapest thing to try and to change.
+*   Add **retrieval** when the model is missing *knowledge*: private, recent, or frequently changing information.
+*   **Fine-tune** (usually with LoRA) when the model is missing a *behavior*: a consistent style, a special output format, or a narrow task that many examples describe better than any instruction.
+
+The three combine well; a fine-tuned model can still use retrieval and a careful prompt.
+
+*Storytelling Element: The alchemist learns that the universal elixir need not be brewed again for every ailment. Sometimes a few drops of a new essence are enough (LoRA), and sometimes the cure is simply to hand the healer the right page of the herbal at the right moment (retrieval).*
 
 ## The Explorer’s Realization: The Power of Specialization
 

@@ -42,7 +42,7 @@ Two of the most influential early models for learning word embeddings are:
 
 ### 1. Word2Vec: Predicting Context
 
-**Word2Vec** is a group of related models that are used to produce word embeddings. It was developed by Google in 2013. It has two main architectures:
+**Word2Vec** is a group of related models that are used to produce word embeddings. It was developed by Tomas Mikolov and colleagues at Google in 2013. It has two main architectures:
 
 *   **Continuous Bag-of-Words (CBOW):** Predicts the current word based on its surrounding context words.
 *   **Skip-gram:** Predicts the surrounding context words given the current word.
@@ -55,9 +55,9 @@ Both models are shallow neural networks that learn word embeddings as a byproduc
 
 ### 2. GloVe: Global Vectors for Word Representation
 
-**GloVe** (Global Vectors for Word Representation) is another popular word embedding technique developed at Stanford. Unlike Word2Vec, which is a "predictive" model, GloVe is a "count-based" model. It combines the advantages of both global matrix factorization methods (like Latent Semantic Analysis) and local context window methods (like Word2Vec).
+**GloVe** (Global Vectors for Word Representation) is another popular word embedding technique, developed at Stanford in 2014. Unlike Word2Vec, which is a "predictive" model, GloVe is a "count-based" model. It combines the advantages of both global matrix factorization methods (like Latent Semantic Analysis) and local context window methods (like Word2Vec).
 
-GloVe constructs a co-occurrence matrix, which counts how often words appear together in a given context window. It then uses a weighted least squares regression model to learn word vectors such that their dot product equals the logarithm of their co-occurrence probability.
+GloVe constructs a co-occurrence matrix, which counts how often words appear together in a given context window. It then uses a weighted least squares regression model to learn word vectors such that their dot product approximates the logarithm of how often the two words co-occur.
 
 *Storytelling Element: The apprentice, instead of just listening to conversations, also meticulously counts how often words appear together in ancient texts. From these counts, it deduces the hidden connections and relationships between words, much like an astronomer mapping constellations from the frequency of stars appearing together in the night sky.*
 
@@ -134,7 +134,21 @@ if word1 in word_to_vec and word3 in word_to_vec:
 # print(f"Similarity between result and queen: {cosine_similarity(result_vec, queen_vec):.2f}")
 ```
 
-This conceptual code demonstrates how word embeddings allow us to perform mathematical operations on words, reflecting their semantic relationships. The `cosine_similarity` function calculates the cosine of the angle between two vectors; a value close to 1 indicates high similarity, while a value close to 0 indicates low similarity.
+This conceptual code demonstrates how word embeddings allow us to perform mathematical operations on words, reflecting their semantic relationships. The `cosine_similarity` function calculates the cosine of the angle between two vectors; a value close to 1 indicates high similarity, a value close to 0 indicates little or no similarity, and a negative value means the vectors point in opposing directions.
+
+## A Closer Look: How Word2Vec Learns
+
+How does a guessing game turn into meaning? Let us follow Skip-gram through one sentence.
+
+At the start, every word in the vocabulary is given a vector of small random numbers. They mean nothing yet. The algorithm then slides a small window along the text. In "the king wears a golden crown," with the window centred on "king," the nearby words "the," "wears," and "a" become **positive examples**: the pairs (king, the), (king, wears), (king, a) really occurred. The algorithm also invents a few **negative examples** by pairing "king" with words drawn at random from the vocabulary, such as (king, banana), which almost certainly did not occur here.
+
+Now comes the learning step, the same nudge-the-weights idea as on Day 6. The model scores each pair using the dot product of the two words' vectors. For real pairs it nudges the vectors so the score goes up; for invented pairs it nudges them so the score goes down. Each nudge is tiny, but the window slides over billions of words.
+
+Here is the key insight. "King" and "queen" are rarely next to each other, yet both are repeatedly pulled toward the same neighbours: "wears," "crown," "rules," "throne." Two vectors that are pulled toward the same things end up close to each other. Similarity of meaning emerges from similarity of company, with no one ever labeling a single word. This is self-supervised learning: the text itself supplies the answers.
+
+One limitation is worth remembering. These models learn **one vector per word**, however it is used. The "bank" of a river and the "bank" that holds your money share a single vector, a blend of both senses. Embeddings of this kind are called *static*. The models we meet from Day 13 onward produce *contextual* embeddings, where a word's vector changes with the sentence around it.
+
+*Storytelling Element: The apprentice begins with a map on which every word has been dropped at random. With each sentence it reads, it slides words that keep company a little closer and pushes strangers a little apart. After a million sentences, the map has arranged itself.*
 
 ## The Explorer’s Insight: Unlocking Semantic Understanding
 
@@ -142,7 +156,7 @@ As our explorer and their apprentice delve into the world of word embeddings, th
 
 *   **Captures Semantic Similarity:** Words with similar meanings are close in the embedding space.
 *   **Reduces Dimensionality:** Much more efficient than one-hot encoding.
-*   **Captures Contextual Relationships:** Embeddings can reflect how words are used in context.
+*   **Learns from Context:** Embeddings reflect the contexts in which words are typically used.
 *   **Enables Generalization:** Models trained with embeddings can generalize better to unseen words or phrases, especially if those words are semantically similar to words seen during training.
 
 Word embeddings have become a fundamental component of almost all modern NLP systems, from machine translation and sentiment analysis to question answering and text generation. They provide the numerical language that allows deep learning models to truly understand and process human language.

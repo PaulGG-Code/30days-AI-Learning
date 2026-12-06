@@ -3,7 +3,7 @@ Day 13 Advanced Example: Visualizing Transformer Self-Attention
 This script uses Hugging Face Transformers to classify text and visualizes self-attention weights for a sample sentence.
 """
 import torch
-from transformers import BertTokenizer, BertModel, BertForSequenceClassification
+from transformers import BertTokenizer, BertModel
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -19,7 +19,7 @@ inputs = tokenizer(sentence, return_tensors='pt')
 # Forward pass with attention
 with torch.no_grad():
     outputs = model(**inputs)
-    attentions = outputs.attentions  # Tuple: (num_layers, batch, num_heads, seq_len, seq_len)
+    attentions = outputs.attentions  # Tuple with one tensor per layer, each (batch, num_heads, seq_len, seq_len)
 
 # Visualize attention from the last layer, first head
 attn = attentions[-1][0,0].numpy()  # shape: (seq_len, seq_len)

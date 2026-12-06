@@ -3,7 +3,7 @@
 
 ## Descending into the Abyss: Unveiling the Power of Depth
 
-Our explorer and their AI apprentice, having grasped the fundamentals of neural networks, now stand before a chasm of immense potential: **Deep Neural Networks**. Yesterday, we built a simple network, a modest structure of interconnected scribes. Today, we descend into deeper caverns, where layers upon layers of these scribes work in concert, uncovering patterns of astonishing complexity. This is the realm of Deep Learning, where the very depth of the network unlocks unprecedented capabilities.
+Our explorer and their AI apprentice, having grasped the fundamentals of neural networks, now stand before a chasm of immense potential: **Deep Neural Networks**. On Day 6, we built a simple network, a modest structure of interconnected scribes. Today, we descend into deeper caverns, where layers upon layers of these scribes work in concert, uncovering patterns of astonishing complexity. This is the realm of Deep Learning, where the very depth of the network unlocks unprecedented capabilities.
 
 Imagine a single-story building versus a towering skyscraper. While both are structures, the skyscraper, with its many floors, can house far more intricate systems and support a much greater variety of functions. Similarly, a deep neural network, with its multiple hidden layers, can learn hierarchical representations of data, extracting increasingly abstract and meaningful features as information flows through its depths. This ability to learn complex, multi-level patterns is what distinguishes deep learning from traditional machine learning.
 
@@ -24,7 +24,7 @@ This hierarchical feature learning is a key advantage of deep neural networks. T
 
 ## Convolutional Neural Networks (CNNs): The Eyes of AI
 
-One of the most significant breakthroughs in deep learning, particularly for image and video processing, came with the advent of **Convolutional Neural Networks (CNNs)**. Unlike the fully connected layers we discussed yesterday, where every neuron in one layer connects to every neuron in the next, CNNs introduce specialized layers that are highly effective at processing grid-like data, such as images.
+One of the most significant breakthroughs in deep learning, particularly for image and video processing, came with the advent of **Convolutional Neural Networks (CNNs)**. Unlike the fully connected layers we discussed on Day 6, where every neuron in one layer connects to every neuron in the next, CNNs introduce specialized layers that are highly effective at processing grid-like data, such as images.
 
 ### The Core Components of a CNN
 
@@ -40,7 +40,7 @@ CNNs typically consist of three main types of layers:
 2.  **Pooling Layer (or Subsampling Layer):** These layers are typically inserted between successive convolutional layers. Their primary function is to reduce the spatial dimensions (width and height) of the feature maps, thereby reducing the number of parameters and computations in the network, and helping to control overfitting. The most common type is **Max Pooling**, which takes the maximum value from a small window (e.g., 2x2) in the feature map.
     *   **Analogy:** After the scribe notes down all the locations of a specific brushstroke, a summarizer comes along and picks out the most prominent or important locations within small regions, discarding less important details. This makes the map smaller and more manageable.
 
-3.  **Fully Connected Layer:** After several convolutional and pooling layers, the high-level features extracted by these layers are flattened into a single vector and fed into one or more fully connected layers. These layers are similar to the traditional neural network layers we discussed yesterday, and they are responsible for making the final classification or regression decision based on the learned features.
+3.  **Fully Connected Layer:** After several convolutional and pooling layers, the high-level features extracted by these layers are flattened into a single vector and fed into one or more fully connected layers. These layers are similar to the traditional neural network layers we discussed on Day 6, and they are responsible for making the final classification or regression decision based on the learned features.
     *   **Analogy:** After all the summarization and feature extraction, the distilled information is sent to the central decision-making council, which then makes the final judgment based on all the evidence.
 
 ### The CNN Architecture Flow
@@ -70,28 +70,28 @@ from tensorflow.keras import layers, models
 # Define the CNN model
 model = models.Sequential([
     # First Convolutional Block
-    layers.Conv2D(32, (3, 3), activation=\'relu\', input_shape=(28, 28, 1)), # 32 filters, 3x3 kernel, ReLU activation
+    layers.Conv2D(32, (3, 3), activation='relu', input_shape=(28, 28, 1)), # 32 filters, 3x3 kernel, ReLU activation
     layers.MaxPooling2D((2, 2)), # 2x2 max pooling
 
     # Second Convolutional Block
-    layers.Conv2D(64, (3, 3), activation=\'relu\'),
+    layers.Conv2D(64, (3, 3), activation='relu'),
     layers.MaxPooling2D((2, 2)),
 
     # Third Convolutional Block (optional, for deeper networks)
-    layers.Conv2D(64, (3, 3), activation=\'relu\'),
+    layers.Conv2D(64, (3, 3), activation='relu'),
 
     # Flatten the output for the Dense layers
     layers.Flatten(),
 
     # Fully Connected (Dense) Layers
-    layers.Dense(64, activation=\'relu\'),
-    layers.Dense(10, activation=\'softmax\') # Output layer for 10 classes (e.g., digits 0-9)
+    layers.Dense(64, activation='relu'),
+    layers.Dense(10, activation='softmax') # Output layer for 10 classes (e.g., digits 0-9)
 ])
 
 # Compile the model (specify optimizer, loss function, and metrics)
-# model.compile(optimizer=\'adam\', # Adam optimizer
-#               loss=\'sparse_categorical_crossentropy\', # Loss for classification
-#               metrics=[\'accuracy\']) # Metric to monitor
+# model.compile(optimizer='adam', # Adam optimizer
+#               loss='sparse_categorical_crossentropy', # Loss for classification
+#               metrics=['accuracy']) # Metric to monitor
 
 # Model summary (shows layers, output shapes, and number of parameters)
 # model.summary()

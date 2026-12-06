@@ -38,10 +38,7 @@ Once data is collected, it's rarely in a pristine state ready for immediate use.
 1.  **Data Cleaning:** Addressing missing values (e.g., by imputation or removal), correcting errors, and smoothing noisy data. Imagine filling in gaps in a map or correcting mislabeled landmarks.
 2.  **Data Transformation:** Converting data into a format that algorithms can understand. This might involve:
     *   **Normalization/Standardization:** Scaling numerical data to a standard range to prevent features with larger values from dominating the learning process.
-    *   **Encoding Categorical Data:** Converting categorical variables (e.g., 
-
-
-colors, cities) into numerical representations that algorithms can process.
+    *   **Encoding Categorical Data:** Converting categorical variables (e.g., colors, cities) into numerical representations that algorithms can process.
     *   **Feature Engineering:** Creating new features from existing ones to improve model performance. This is a creative process that often requires domain expertise.
 3.  **Data Reduction:** Reducing the volume of data while maintaining its integrity. This can involve dimensionality reduction techniques (which we'll explore later) or sampling.
 

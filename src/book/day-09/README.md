@@ -80,23 +80,23 @@ from tensorflow.keras import layers, models
 model_rnn = models.Sequential([
     layers.SimpleRNN(units=32, return_sequences=True, input_shape=(None, 100)), # Simple RNN layer
     layers.SimpleRNN(units=32), # Another RNN layer, last one returns only the final output
-    layers.Dense(10, activation=\'softmax\') # Output layer for classification
+    layers.Dense(10, activation='softmax') # Output layer for classification
 ])
 
 model_lstm = models.Sequential([
     layers.LSTM(units=64, return_sequences=True, input_shape=(None, 100)), # LSTM layer
     layers.LSTM(units=64), # Another LSTM layer
-    layers.Dense(10, activation=\'softmax\') # Output layer
+    layers.Dense(10, activation='softmax') # Output layer
 ])
 
 # For many-to-one tasks (e.g., sentiment analysis of a sentence):
 # layers.LSTM(units=64) # return_sequences=False by default, returns only the last output
 
-# For many-to-many tasks (e.g., machine translation, where output sequence length is same as input):
+# For many-to-many tasks with one output per input step (e.g., labeling every word with its part of speech):
 # layers.LSTM(units=64, return_sequences=True) # Returns output for each timestep
 
 # Compile and train (conceptual)
-# model_lstm.compile(optimizer=\'adam\', loss=\'categorical_crossentropy\', metrics=[\%'accuracy\%'])
+# model_lstm.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy'])
 # model_lstm.fit(X_train_sequences, y_train_labels, epochs=10, validation_data=(X_test_sequences, y_test_labels))
 
 # model_rnn.summary()
@@ -107,7 +107,7 @@ In this code:
 *   `layers.SimpleRNN` creates a basic RNN layer.
 *   `layers.LSTM` creates an LSTM layer, which is generally preferred over `SimpleRNN` for most real-world sequence tasks due to its ability to handle long-term dependencies.
 *   `units` specifies the dimensionality of the output space (the hidden state).
-*   `return_sequences=True` means the layer will return the full sequence of outputs for each timestep, which is useful when stacking multiple recurrent layers or for sequence-to-sequence tasks. If `False` (default for the last recurrent layer), it returns only the output for the last timestep.
+*   `return_sequences=True` means the layer will return the full sequence of outputs for each timestep, which is useful when stacking multiple recurrent layers or for sequence-to-sequence tasks. If `False` (the default), it returns only the output for the last timestep.
 *   `input_shape=(None, 100)` indicates that the input can have any number of timesteps (`None`), but each timestep has 100 features (e.g., a 100-dimensional word embedding).
 
 ## The Explorer's Realization: The Importance of Context
@@ -123,6 +123,18 @@ This ability to process and understand sequences has opened up vast possibilitie
 *   **Time Series Forecasting:** Predicting future values based on historical data (e.g., stock prices, weather).
 
 While RNNs and LSTMs were revolutionary, they still faced challenges, particularly with very long sequences and parallel processing. These challenges paved the way for an even more transformative architecture, which we will explore soon.
+
+## Why Gradients Vanish, and How Gates Help
+
+Why does a basic RNN forget? Recall from Day 6 that backpropagation sends an error signal backward through the network, multiplying it by a factor at every layer it crosses. An RNN reuses the same weights at every time step, so a sequence of 50 words behaves like a network 50 layers deep. To reach the first word, the error signal must be multiplied 50 times over.
+
+If each of those factors is a little smaller than 1, the product collapses: `0.9` multiplied by itself 50 times is about `0.005`, and `0.5` fifty times is practically zero. The first word receives almost no learning signal, so the network never learns that it mattered. This is the **vanishing gradient**. (If the factors are larger than 1 the opposite happens and the signal blows up, the **exploding gradient**, which is usually tamed by simply capping the gradient's size, a trick called gradient clipping.)
+
+The LSTM's cell state is the cure. A basic RNN rewrites its whole memory at every step by squeezing it through weights and a `tanh`. An LSTM instead updates its cell state mostly by *addition*: keep a fraction of the old memory (forget gate) and add some new information (input gate). When the forget gate stays close to 1, information, and the error signal travelling back along the same path, passes through many steps almost unchanged. It is like a conveyor belt running alongside the chronicler's desk: items placed on it travel far unless someone deliberately removes them.
+
+The **Gated Recurrent Unit (GRU)**, introduced in 2014, is a lighter variant of the same idea. It merges the cell state and hidden state into one and uses two gates instead of three: an **update gate** (how much of the old memory to keep) and a **reset gate** (how much of the old memory to use when forming new content). GRUs have fewer weights, train a little faster, and often perform about as well as LSTMs.
+
+*Storytelling Element: The chronicler learns that whispering a message down a line of fifty scribes garbles it beyond recognition, while a sealed letter passed hand to hand arrives intact. The gates decide which letters are sealed.*
 
 ## The Journey Continues: Towards Understanding Language Itself
 

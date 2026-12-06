@@ -8,7 +8,13 @@ This script demonstrates a simple AI agent that:
 - Returns a natural language summary
 
 Requires: transformers, torch, requests
+
+This file needs a model download and a network connection, so it cannot run in
+the browser. See simple_agent_loop.py for an agent loop that does.
 """
+
+import sys
+from urllib.parse import quote
 
 from transformers import pipeline
 import requests
@@ -26,7 +32,7 @@ print(f"[Agent Reasoning] Extracted city: {city}")
 # 3. Agent uses a weather API to fetch real data
 # We'll use wttr.in for simplicity (no API key required)
 def get_weather(city):
-    url = f"https://wttr.in/{city}?format=j1"
+    url = f"https://wttr.in/{quote(city)}?format=j1"  # quote() handles names like "New York"
     try:
         response = requests.get(url, timeout=5)
         response.raise_for_status()
@@ -50,7 +56,7 @@ def get_weather(city):
 weather = get_weather(city)
 if not weather:
     print("Sorry, I couldn't retrieve the weather information.")
-    exit(1)
+    sys.exit(1)
 
 print(f"[Agent Action] Weather data: {weather}")
 

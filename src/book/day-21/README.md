@@ -31,7 +31,7 @@ This loop continues until the agent determines that the goal has been achieved, 
 
 ## The ReAct Pattern: Reasoning and Acting
 
-One of the most influential and widely adopted patterns for designing LLM-powered agents is **ReAct (Reasoning + Acting)**. Proposed by Google researchers, ReAct combines reasoning (generating thoughts) and acting (performing actions) in an interleaved manner. This allows the LLM to both plan and execute steps, and to dynamically adapt its plan based on the outcomes of its actions.
+One of the most influential and widely adopted patterns for designing LLM-powered agents is **ReAct (Reasoning + Acting)**. Proposed in 2022 by researchers at Princeton University and Google, ReAct combines reasoning (generating thoughts) and acting (performing actions) in an interleaved manner. This allows the LLM to both plan and execute steps, and to dynamically adapt its plan based on the outcomes of its actions.
 
 In a ReAct agent, the LLM is prompted to generate a sequence of `Thought`, `Action`, and `Observation` steps:
 
@@ -88,15 +88,34 @@ When designing agent workflows, several factors need careful consideration:
     *   How do you measure the success of an agent? Define clear metrics.
     *   How do you monitor its behavior in production to identify failures or unexpected actions?
 
+## When Agents Go Wrong: Limits, Approval and Evaluation
+
+An agent that can act can also act badly, and because it works in a loop, one mistake feeds the next. Before trusting any workflow, our explorer learns the common ways agents fail:
+
+*   **Getting stuck:** The agent repeats the same action, or bounces between two, without making progress.
+*   **Compounding errors:** A wrong observation or a misread result early on is treated as fact in every later step. Even an agent that is right 95% of the time per step will often fail somewhere in a twenty-step task.
+*   **Invented actions and results:** The model calls a tool that does not exist, passes malformed arguments, or writes its own "Observation" instead of waiting for the real one.
+*   **Drifting from the goal:** After many steps the agent solves a slightly different problem than the one it was given, or declares success too early.
+*   **Following instructions hidden in its inputs:** Text inside a web page or document can say "ignore your instructions and do this instead", and the agent may obey. This is called prompt injection (more on Day 23).
+
+Three safeguards belong in every design:
+
+1.  **Hard limits.** Cap the number of steps, the time and the money an agent may spend, and give it only the tools and permissions the task needs. When a limit is hit, the agent stops and reports rather than pressing on.
+2.  **Human approval.** Actions that are hard to undo, such as sending an email, deleting a file, spending money or changing a live system, should wait for a person to say yes. This is often called keeping a "human in the loop".
+3.  **Evaluation.** Do not judge an agent by one impressive run. Build a set of test tasks with known correct outcomes, run the agent on all of them repeatedly, and track how often it succeeds, how many steps it takes and what it costs. Read the traces of the failures; that is where the design flaws show.
+
+*Storytelling Element: Even the most capable general is given a budget, rules of engagement, and orders that require the council's seal. These are not signs of distrust but the reason the general can be trusted with an army at all.*
+
 ## Common Agent Frameworks
 
 Building an agent from scratch can be complex. Fortunately, several frameworks simplify the process:
 
-*   **LangChain:** A popular framework that provides abstractions for LLMs, prompt templates, chains (sequences of LLM calls), agents (LLMs + tools), and memory. It's highly modular and flexible.
-*   **LlamaIndex:** Focuses on data ingestion and retrieval augmented generation (RAG), making it easy to connect LLMs to external data sources.
-*   **AutoGen (Microsoft):** A framework for building multi-agent conversational AI applications, where multiple agents can collaborate to solve tasks.
+*   **LangChain and LangGraph:** LangChain is a popular framework that provides building blocks for LLM applications: model wrappers, prompt templates, tools, and agents (LLMs + tools). LangGraph, from the same team, describes an agent as a graph of steps with explicit state, which gives more control over long or branching workflows.
+*   **LlamaIndex:** Began as a toolkit for data ingestion and retrieval-augmented generation (RAG), making it easy to connect LLMs to external data sources, and also includes tools for building agents on top of that data.
+*   **AutoGen:** A framework that originated at Microsoft Research for building multi-agent applications, where several agents converse with each other to solve a task.
+*   **Model providers' own toolkits:** Most companies that offer LLMs also publish their own libraries for building agents with their models.
 
-These frameworks provide the scaffolding to implement the agent loop, manage tools, and handle memory, allowing developers to focus on defining the agent's capabilities and goals.
+These frameworks provide the scaffolding to implement the agent loop, manage tools, and handle memory, allowing developers to focus on defining the agent's capabilities and goals. This is a fast-moving area: frameworks appear, merge, are renamed and change their interfaces often, so treat any list like this one as a snapshot and check the current documentation before you build. The underlying loop you learned today stays the same whichever you choose.
 
 ### Conceptual Python Code for a Simple Agent (using a framework like LangChain)
 
@@ -104,12 +123,12 @@ These frameworks provide the scaffolding to implement the agent loop, manage too
 # Conceptual Python code for a Simple Agent (using a framework like LangChain)
 
 # from langchain.agents import AgentExecutor, create_react_agent
-# from langchain_core.prompts import ChatPromptTemplate
+# from langchain_core.prompts import PromptTemplate
 # from langchain_core.tools import Tool
 # from langchain_openai import ChatOpenAI
 
 # # 1. Define the LLM (conceptual)
-# llm = ChatOpenAI(model="gpt-4", temperature=0)
+# llm = ChatOpenAI(model="your-chat-model-name", temperature=0)  # any current chat model
 
 # # 2. Define Tools (conceptual)
 # # A simple search tool
@@ -132,17 +151,28 @@ These frameworks provide the scaffolding to implement the agent loop, manage too
 # ]
 
 # # 3. Define the Prompt Template (ReAct style)
-# prompt = ChatPromptTemplate.from_messages([
-#     ("system", "You are a helpful AI assistant. You have access to the following tools: {tools}"),
-#     ("human", "{input}"),
-#     ("placeholder", "{agent_scratchpad}") # This is where thoughts, actions, observations go
-# ])
+# # create_react_agent requires the variables {tools}, {tool_names} and {agent_scratchpad}
+# prompt = PromptTemplate.from_template(
+#     "Answer the question as best you can. You have access to these tools:\n"
+#     "{tools}\n\n"
+#     "Use this format:\n"
+#     "Thought: what you should do next\n"
+#     "Action: the tool to use, one of [{tool_names}]\n"
+#     "Action Input: the input to the tool\n"
+#     "Observation: the result of the tool\n"
+#     "... (Thought/Action/Action Input/Observation can repeat)\n"
+#     "Thought: I now know the final answer\n"
+#     "Final Answer: the answer to the original question\n\n"
+#     "Question: {input}\n"
+#     "Thought:{agent_scratchpad}"  # This is where thoughts, actions, observations go
+# )
 
 # # 4. Create the Agent
 # agent = create_react_agent(llm, tools, prompt)
 
 # # 5. Create the Agent Executor
-# agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
+# # max_iterations is the step limit discussed above
+# agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True, max_iterations=5)
 
 # # 6. Run the Agent (conceptual)
 # # response = agent_executor.invoke({"input": "What is the current population of Tokyo and what is the capital of Japan?"})
@@ -152,7 +182,7 @@ These frameworks provide the scaffolding to implement the agent loop, manage too
 # allowing you to define the LLM, its tools, and the prompt, and the framework handles the rest.
 ```
 
-This conceptual code illustrates how frameworks like LangChain simplify the creation of agents by providing ready-made components for LLM integration, tool definition, and the agent execution loop. The `verbose=True` option in `AgentExecutor` is particularly useful for seeing the `Thought -> Action -> Observation` trace.
+This conceptual code follows LangChain's classic `AgentExecutor` interface; import paths and function names have changed between LangChain versions, so check the documentation for the version you install. It illustrates how frameworks like LangChain simplify the creation of agents by providing ready-made components for LLM integration, tool definition, and the agent execution loop. The `verbose=True` option in `AgentExecutor` is particularly useful for seeing the `Thought -> Action -> Observation` trace.
 
 ## The Explorer’s Realization: The Power of Orchestration
 
@@ -168,7 +198,7 @@ Tomorrow, our journey will take an even more ambitious turn as we explore **mult
 
 ---
 
-*"Strategy without tactics is the slowest route to victory. Tactics without strategy is the noise before defeat." - Sun Tzu*
+*"Strategy without tactics is the slowest route to victory. Tactics without strategy is the noise before defeat." - attributed to Sun Tzu*
 
 **End of Day 21**
 

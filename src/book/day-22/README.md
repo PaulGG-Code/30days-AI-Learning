@@ -77,7 +77,7 @@ Multi-agent systems are being explored for a wide range of applications:
 
 ### Conceptual Python Code for a Simple Multi-Agent System (using AutoGen)
 
-Microsoft's AutoGen library is specifically designed for building multi-agent conversational AI applications. It allows you to define multiple agents, assign them roles, and have them communicate to solve tasks.
+AutoGen, a library that originated at Microsoft Research, is designed for building multi-agent conversational AI applications. It allows you to define multiple agents, assign them roles, and have them communicate to solve tasks. The code below uses AutoGen's original interface; later versions reorganised the library and renamed its packages, so check the current documentation before running it.
 
 ```python
 # Conceptual Python code for a Simple Multi-Agent System (using AutoGen)
@@ -85,7 +85,7 @@ Microsoft's AutoGen library is specifically designed for building multi-agent co
 # from autogen import AssistantAgent, UserProxyAgent, config_list_from_json
 
 # # Load LLM inference endpoints from an env variable or a file
-# # config_list = config_list_from_json(env_or_file="OAI_CONFIG_LIST")
+# config_list = config_list_from_json(env_or_file="OAI_CONFIG_LIST")
 
 # # 1. Define Agents
 # # An assistant agent that can write Python code
@@ -143,6 +143,12 @@ Microsoft's AutoGen library is specifically designed for building multi-agent co
 ```
 
 This conceptual code demonstrates how AutoGen allows you to define different roles for agents (`AssistantAgent`, `UserProxyAgent`), configure their LLM settings, and set up communication patterns. The `UserProxyAgent` can simulate human input and execute code, making it powerful for testing and orchestrating agent workflows.
+
+## The Price of a Society: When Not to Add More Agents
+
+Before founding a city of agents, our explorer weighs what it costs. Every agent in the system is one or more LLM calls, so a team of agents is slower and more expensive than a single one, often several times over. Every hand-off is also a place where things can go wrong: an agent passes on an incomplete summary, misunderstands what another meant, or accepts a colleague's mistake as fact and builds on it. Agents can also talk in circles, politely agreeing or endlessly revising, unless something limits the number of rounds.
+
+For this reason the usual advice is to start with the simplest design that works: one agent with good tools. Add more agents only when there is a clear reason, such as sub-tasks that are truly independent and can run in parallel, or a task too large to fit in one agent's context. When you do, keep the safeguards from Day 21: limits on rounds and cost, a log of every message so failures can be traced, and a human to escalate to.
 
 ## The Explorer’s Vision: The Dawn of Collaborative AI
 
