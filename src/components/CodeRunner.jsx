@@ -6,13 +6,40 @@ const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.25.1/full/'
 const NOT_IN_BROWSER = ['tensorflow', 'keras', 'torch', 'transformers', 'datasets', 'evaluate', 'openai', 'fastapi']
 const SCRATCH = 'print("Hello, explorer")\n'
 
+// A browser tab has no terminal, so input() asks through a dialog instead
+// and echoes the answer into the output. Cancelling the dialog stops the run.
+const INPUT_SHIM = `
+import builtins
+import _course_io
+
+class InputCancelled(Exception):
+    pass
+
+def _input(prompt=""):
+    answer = _course_io.ask(str(prompt))
+    if answer is None:
+        raise InputCancelled()
+    print(f"{prompt}{answer}")
+    return answer
+
+builtins.input = _input
+`
+
 let runtime // one Python runtime shared across lessons
+const courseIo = { ask: () => null } // each run points this at its own dialog
 
 function loadRuntime() {
   runtime ??= new Promise((resolve, reject) => {
     const script = document.createElement('script')
     script.src = `${PYODIDE}pyodide.js`
-    script.onload = () => window.loadPyodide({ indexURL: PYODIDE }).then(resolve, reject)
+    script.onload = () =>
+      window
+        .loadPyodide({ indexURL: PYODIDE })
+        .then((py) => {
+          py.registerJsModule('_course_io', courseIo)
+          return py
+        })
+        .then(resolve, reject)
     script.onerror = () => reject(new Error('offline'))
     document.head.appendChild(script)
   }).catch((err) => {
@@ -59,18 +86,29 @@ export default function CodeRunner({ examples }) {
     const write = (line) => {
       out += line + '\n'
     }
+    // The dialog shows the last lines printed, so the question has its context.
+    courseIo.ask = (prompt) => {
+      const recent = out.trimEnd().split('\n').slice(-6).join('\n')
+      return window.prompt(`${recent}\n${prompt}`.trim() || 'The program is waiting for input')
+    }
     py.setStdout({ batched: write })
     py.setStderr({ batched: write })
     try {
       await py.loadPackagesFromImports(code)
       if (id !== runId.current) return
       setStatus('running')
+      await py.runPythonAsync(INPUT_SHIM)
       await py.runPythonAsync(code)
       if (id !== runId.current) return
       setStatus('done')
       setOutput(out.trimEnd() || 'The code ran and printed nothing.')
     } catch (err) {
       if (id !== runId.current) return
+      if (err.type === 'InputCancelled') {
+        setStatus('done')
+        setOutput(`${out}Stopped, because the input dialog was cancelled.`)
+        return
+      }
       setStatus('error')
       setOutput((out + String(err.message ?? err)).trimEnd())
     }
@@ -160,6 +198,13 @@ export default function CodeRunner({ examples }) {
           </button>
         )}
         <span className="text-sm text-ink-soft">Ctrl or ⌘ + Enter also runs it. The first run downloads Python (about 10 MB).</span>
+      </div>
+      {/\binput\s*\(/.test(code) && (
+        <p className="mt-3 max-w-[40rem] text-[0.9375rem] text-ink-soft">
+          This program asks for input. Each question opens a dialog; choose Cancel in the dialog to stop the program.
+        </p>
+      )}
+      <div>
       </div>
 
       <h3 className="mt-8 text-sm font-bold">Output</h3>
