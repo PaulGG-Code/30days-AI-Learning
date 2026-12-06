@@ -19,13 +19,7 @@ One common way to categorize AI is based on its approach to intelligence:
 
 2.  **Acting Humanly:** This approach, famously embodied by the Turing Test, focuses on whether a machine can exhibit intelligent behavior indistinguishable from that of a human. If a human interrogator cannot tell whether they are interacting with a machine or another human, then the machine is considered to be intelligent. This approach is less concerned with the internal mechanisms of thought and more with observable behavior. Many modern AI applications, particularly those involving natural language interaction, aim for this kind of human-like performance.
 
-3.  **Thinking Rationally:** This approach centers on logical reasoning. It aims to build machines that can think 
-
-
-logically, following the rules of formal logic to arrive at correct conclusions. This is the 
-
-
-realm of expert systems and knowledge representation, where knowledge is encoded in a structured format and then manipulated using logical inference rules.
+3.  **Thinking Rationally:** This approach centers on logical reasoning. It aims to build machines that can think logically, following the rules of formal logic to arrive at correct conclusions. This is the realm of expert systems and knowledge representation, where knowledge is encoded in a structured format and then manipulated using logical inference rules.
 
 4.  **Acting Rationally:** This approach focuses on building machines that act rationally to achieve their goals. A rational agent is one that acts to achieve the best outcome, or, when there is uncertainty, the best expected outcome. This approach is more general than thinking rationally, as it doesn't necessarily require perfect logical inference. Instead, it emphasizes actions that lead to optimal results in a given environment. Much of modern AI, particularly in areas like robotics and autonomous systems, falls under this category, where the focus is on intelligent behavior in complex, dynamic environments.
 
@@ -43,10 +37,7 @@ Let's consider some of the key areas within the AI landscape:
 
 *   **Natural Language Processing (NLP):** NLP is the branch of AI that deals with the interaction between computers and human language. It enables machines to understand, interpret, and generate human language in a way that is both meaningful and useful. From sentiment analysis to machine translation and chatbots, NLP is at the forefront of human-computer communication.
 
-*   **Computer Vision (CV):** This field empowers computers to 
-
-
-see and interpret the visual world. Computer vision systems can analyze images and videos to identify objects, faces, scenes, and even emotions. This technology is behind self-driving cars, medical imaging analysis, and facial recognition systems.
+*   **Computer Vision (CV):** This field empowers computers to see and interpret the visual world. Computer vision systems can analyze images and videos to identify objects, faces, scenes, and even emotions. This technology is behind self-driving cars, medical imaging analysis, and facial recognition systems.
 
 *   **Robotics:** Robotics combines AI with mechanical engineering to create machines that can move and interact with the physical world. AI plays a crucial role in enabling robots to perceive their environment, make decisions, and execute tasks autonomously. From manufacturing and logistics to healthcare and exploration, robotics is transforming industries.
 
@@ -56,14 +47,21 @@ see and interpret the visual world. Computer vision systems can analyze images a
 
 This is just a glimpse of the rich and diverse AI landscape. As our explorer ventures deeper, they will discover that these fields are not isolated islands, but interconnected continents, constantly influencing and enriching one another. The true power of AI often lies in the synergy between these different areas, where a combination of techniques can lead to truly remarkable capabilities.
 
+## Narrow AI and General AI: What Exists Today
+
+Our explorer began the day with a question: is AI the sentient robot of science fiction? It is time to answer it plainly.
+
+Every AI system in use today is **narrow AI** (sometimes called weak AI): a system built to do one kind of task, or one family of tasks. A chess program cannot recognise a face. A spam filter cannot drive a car. Even a chatbot that can write a poem, explain a tax form and fix a bug is still a system trained to do one thing very well, which is to predict and produce text (and, in newer systems, images and sound). It can be impressively broad, yet it has no feelings, no wishes of its own, and no awareness of what it is saying.
+
+**Artificial General Intelligence (AGI)** is the name for a hypothetical system that could learn and carry out any intellectual task a person can, moving freely between unrelated problems the way we do. Researchers disagree about how to define it, how to tell when it has arrived, and how far away it is. Treat confident predictions in either direction with caution.
+
+There is one more distinction worth carrying on the journey. Some AI follows **rules written by people**: "if the patient has a fever and a cough, suggest flu". Other AI **learns its own rules from examples**. Today's two code examples are of the first kind, and they are deliberately simple so that their limits are easy to see: try a sentence the author did not think of and the program is lost. Almost everything from Day 2 onwards is about the second kind.
+
 ## The Journey Ahead: A Glimpse of the Path
 
 As the sun sets on our first day of exploration, our intrepid explorer takes a moment to reflect on the vastness of the world they have just entered. The journey ahead is long, but the path is clear. Over the next 30 days, we will delve into each of these areas in greater detail, moving from the foundational principles of machine learning to the cutting-edge advancements in large language models and AI agents.
 
-We will learn to speak the language of data, to build intelligent systems that can learn and adapt, and to orchestrate these systems into powerful workflows. We will not only understand the 
-
-
-theory, but also get our hands dirty with practical examples and tutorials, culminating in the ability to build and train our own models.
+We will learn to speak the language of data, to build intelligent systems that can learn and adapt, and to orchestrate these systems into powerful workflows. We will not only understand the theory, but also get our hands dirty with practical examples and tutorials, culminating in the ability to build and train our own models.
 
 So, take a deep breath, brave explorer. The journey has just begun, and the wonders of Artificial Intelligence await. Tomorrow, we will delve into the very building blocks of this new world: data and algorithms. Prepare to uncover the secrets of how machines learn from the raw material of information.
 

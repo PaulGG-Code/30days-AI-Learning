@@ -3,7 +3,6 @@ import matplotlib.pyplot as plt
 from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, r2_score
-import os
 
 # Generate sample data for house prices
 np.random.seed(42)
@@ -25,18 +24,19 @@ model.fit(X_train, y_train)
 # Make predictions
 y_pred = model.predict(X_test)
 
-# Evaluate the model
+# Evaluate the model on the test set (houses it has never seen)
 mse = mean_squared_error(y_test, y_pred)
+rmse = np.sqrt(mse)  # back in dollars, so easier to read than MSE
 r2 = r2_score(y_test, y_pred)
 
 print("--- Supervised Learning Example: House Price Prediction ---")
-print(f"Model trained on {len(X_train)} houses")
-print(f"Mean Squared Error: ${mse:,.2f}")
+print(f"Model trained on {len(X_train)} houses, tested on {len(X_test)}")
+print(f"Mean Squared Error: {mse:,.2f} (dollars squared)")
+print(f"Root Mean Squared Error: ${rmse:,.2f}")
 print(f"R² Score: {r2:.3f}")
 print(f"Model equation: Price = ${model.intercept_:,.2f} + ${model.coef_[0]:.2f} * Size")
 
 # Visualize the results
-os.makedirs('ai-llm-agent-course/examples/day-03', exist_ok=True)
 plt.figure(figsize=(10, 6))
 plt.scatter(X_test, y_test, color='blue', alpha=0.6, label='Actual Prices')
 plt.scatter(X_test, y_pred, color='red', alpha=0.6, label='Predicted Prices')
@@ -47,7 +47,6 @@ plt.title('House Price Prediction: Actual vs Predicted')
 plt.legend()
 plt.grid(True, alpha=0.3)
 plt.tight_layout()
-plt.savefig('ai-llm-agent-course/examples/day-03/house_price_prediction.png', dpi=150)
 plt.show()
 
 # Example prediction for a new house

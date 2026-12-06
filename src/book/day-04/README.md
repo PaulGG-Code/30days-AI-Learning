@@ -25,10 +25,7 @@ In clustering tasks, our AI apprentice learns to identify natural groupings with
 
 ### K-Means Clustering: The Centroid Seeker
 
-**K-Means** is one of the most popular and straightforward clustering algorithms. The 
-
-
-algorithm aims to partition `n` observations into `k` clusters, where each observation belongs to the cluster with the nearest mean (centroid). The "K" in K-Means refers to the number of clusters we want to find, which needs to be specified beforehand.
+**K-Means** is one of the most popular and straightforward clustering algorithms. The algorithm aims to partition `n` observations into `k` clusters, where each observation belongs to the cluster with the nearest mean (centroid). The "K" in K-Means refers to the number of clusters we want to find, which needs to be specified beforehand.
 
 **How it works (simplified):**
 1.  **Initialization:** Randomly select `k` data points as initial cluster centroids.
@@ -69,11 +66,11 @@ print(f"Cluster assignments: {labels}")
 print(f"Cluster centroids:\n{centroids}")
 
 # Optional: Visualize the clusters (requires matplotlib)
-# plt.scatter(X[:, 0], X[:, 1], c=labels, cmap=\'viridis\')
-# plt.scatter(centroids[:, 0], centroids[:, 1], marker=\'X\', s=200, color=\'red\', label=\'Centroids\')
-# plt.title(\'K-Means Clustering\')
-# plt.xlabel(\'Annual Income (k$)\' )
-# plt.ylabel(\'Spending Score (1-100)\' )
+# plt.scatter(X[:, 0], X[:, 1], c=labels, cmap='viridis')
+# plt.scatter(centroids[:, 0], centroids[:, 1], marker='X', s=200, color='red', label='Centroids')
+# plt.title('K-Means Clustering')
+# plt.xlabel('Annual Income (k$)' )
+# plt.ylabel('Spending Score (1-100)' )
 # plt.legend()
 # plt.show()
 ```
@@ -121,10 +118,10 @@ print(f"Original data shape: {X.shape}")
 print(f"Reduced data shape: {X_reduced.shape}")
 
 # Optional: Visualize the reduced data (requires matplotlib)
-# plt.scatter(X_reduced[:, 0], X_reduced[:, 1], c=y, cmap=\'viridis\')
-# plt.title(\'Iris Dataset after PCA (2D)\' )
-# plt.xlabel(\'Principal Component 1\' )
-# plt.ylabel(\'Principal Component 2\' )
+# plt.scatter(X_reduced[:, 0], X_reduced[:, 1], c=y, cmap='viridis')
+# plt.title('Iris Dataset after PCA (2D)' )
+# plt.xlabel('Principal Component 1' )
+# plt.ylabel('Principal Component 2' )
 # plt.show()
 ```
 
@@ -136,9 +133,19 @@ print(f"Reduced data shape: {X_reduced.shape}")
 
 Beyond PCA, other techniques for dimensionality reduction include:
 
-*   **Linear Discriminant Analysis (LDA):** While also a dimensionality reduction technique, LDA is primarily used for classification tasks. It finds the linear combinations of features that best separate different classes, rather than just finding directions of maximum variance.
+*   **Linear Discriminant Analysis (LDA):** While also a dimensionality reduction technique, LDA needs class labels, so unlike the other methods in this lesson it is a supervised technique, mostly used alongside classification. It finds the linear combinations of features that best separate different classes, rather than just finding directions of maximum variance.
 *   **t-SNE (t-Distributed Stochastic Neighbor Embedding):** A non-linear dimensionality reduction technique particularly well-suited for visualizing high-dimensional datasets. It tries to preserve the local structure of the data, meaning that points that are close together in the high-dimensional space remain close in the low-dimensional space.
 *   **Autoencoders:** A type of neural network that learns to compress data into a lower-dimensional representation (the "bottleneck" layer) and then reconstruct it. The bottleneck layer then serves as the reduced-dimension representation.
+
+## Two Practical Questions: How Many Clusters, and Are the Features Comparable?
+
+K-Means leaves our apprentice with two questions that the algorithm itself cannot answer.
+
+**How do we choose `k`?** K-Means will happily produce however many clusters we ask for, whether or not the data really has that many groups. A common guide is the **elbow method**. Run K-Means for `k = 1, 2, 3, ...` and record the **inertia** each time: the sum of squared distances from every point to its cluster's centroid (scikit-learn stores it in `model.inertia_`). Inertia always falls as `k` grows, because more centroids means every point is closer to one. But the fall is steep while we are still splitting real groups and then flattens out. The bend in that curve, the "elbow", is a reasonable choice for `k`. It is a guide, not a proof: often the bend is not sharp, and what the clusters will be used for should have the final say.
+
+**Are the features on comparable scales?** K-Means groups points by distance. If one feature is annual spending in dollars (thousands) and another is visits per month (tens), the spending numbers swamp the distance calculation and the visits are all but ignored. The fix is the standardization step from Day 2: rescale each feature to have a mean of 0 and a standard deviation of 1 (scikit-learn's `StandardScaler`) before clustering. The same applies to PCA, which looks for directions of greatest variance and would otherwise simply pick the feature with the biggest numbers.
+
+Finally, remember step 1 of the algorithm: the starting centroids are random, so different runs can give different clusters. That is why the code sets `random_state` (to make the run repeatable) and `n_init=10` (to try ten starting points and keep the best).
 
 ## The Explorer's Revelation: Finding Order in Chaos
 

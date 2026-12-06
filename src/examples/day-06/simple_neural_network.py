@@ -5,7 +5,6 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.neural_network import MLPClassifier
 from sklearn.metrics import accuracy_score, classification_report
-import os
 
 # Generate a binary classification dataset
 X, y = make_classification(n_samples=1000, n_features=2, n_redundant=0, 
@@ -79,9 +78,6 @@ def plot_decision_boundary(X, y, model, scaler, title):
 # Plot the results
 plot_decision_boundary(X_test, y_test, neural_network, scaler, 
                       'Neural Network Decision Boundary')
-# Before plt.savefig, ensure the directory exists
-os.makedirs('ai-llm-agent-course/examples/day-06', exist_ok=True)
-plt.savefig('ai-llm-agent-course/examples/day-06/neural_network_boundary.png', dpi=150)
 plt.show()
 
 # Demonstrate the network's internal structure
@@ -89,7 +85,8 @@ print(f"\nNeural Network Architecture:")
 print(f"Input layer: {X_train.shape[1]} neurons")
 for i, layer_size in enumerate(neural_network.hidden_layer_sizes):
     print(f"Hidden layer {i+1}: {layer_size} neurons")
-print(f"Output layer: {len(np.unique(y))} neurons")
+# For two classes, one output neuron is enough: it gives the probability of class 1
+print(f"Output layer: {neural_network.n_outputs_} neuron (sigmoid)")
 
 # Show how predictions are made
 sample_input = X_test_scaled[0:1]  # Take first test sample

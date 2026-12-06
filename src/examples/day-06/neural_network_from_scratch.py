@@ -39,12 +39,14 @@ X_test = scaler.transform(X_test)
 input_dim = X_train.shape[1]
 hidden_dim = 8
 output_dim = 1
-learning_rate = 0.1
+learning_rate = 0.5  # step size for gradient descent
 epochs = 2000
 
 # Initialize weights and biases
 np.random.seed(42)
-W1 = np.random.randn(input_dim, hidden_dim) * 0.1
+# Small random starting weights. If the hidden-layer weights start too close to
+# zero, the network tends to settle for a straight-line boundary and stops improving.
+W1 = np.random.randn(input_dim, hidden_dim) * 0.5
 b1 = np.zeros((1, hidden_dim))
 W2 = np.random.randn(hidden_dim, output_dim) * 0.1
 b2 = np.zeros((1, output_dim))
