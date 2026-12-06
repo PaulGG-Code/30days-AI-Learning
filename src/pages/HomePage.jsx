@@ -24,7 +24,7 @@ const questions = [
   },
   {
     q: 'How long does a day take?',
-    a: 'Each lesson is a 5 to 11 minute read. Allow more if you run the example and change it to see what happens.',
+    a: 'Each lesson is a 5 to 12 minute read. The four exercises that follow take another 20 to 40 minutes if you do them all.',
   },
   {
     q: 'What do I need to install?',
@@ -54,8 +54,8 @@ export default function HomePage() {
             Thirty days from “What is AI?” to building your own model
           </h1>
           <p className="mt-6 max-w-[34rem] font-body text-xl leading-relaxed">
-            A free course told as an expedition. One lesson a day, each with Python you can run in your browser. No
-            experience needed.
+            A free course told as an expedition. One lesson a day, each with exercises and Python you can run in your
+            browser. No experience needed.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to={dayPath(next ?? 1)} className="btn btn-solid px-6 text-lg">
@@ -122,8 +122,9 @@ export default function HomePage() {
                 idea is a landmark on the way. The explanation comes first, the jargon second.
               </p>
               <p>
-                Most days come with Python files. Open the “Run it” tab, change a line, and see what the program does
-                differently. This is the first program of the course, from day 1.
+                Every day has exercises with answers you can reveal, and Python you can run on the page. Open the
+                “Run it” tab, change a line, and see what the program does differently. This is the first program of
+                the course, from day 1.
               </p>
             </div>
             <Link to={`${dayPath(1)}?tab=run`} className="btn btn-quiet mt-6">

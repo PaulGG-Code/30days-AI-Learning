@@ -10,27 +10,40 @@ import { useProgress } from '@/lib/progress'
 
 const lessonFiles = import.meta.glob('/src/book/day-*/README.md', { query: '?raw', import: 'default' })
 const exampleFiles = import.meta.glob('/src/examples/day-*/*.py', { query: '?raw', import: 'default' })
+const exerciseTexts = import.meta.glob('/src/book/day-*/EXERCISES.md', { query: '?raw', import: 'default' })
+const exerciseFiles = import.meta.glob('/src/exercises/day-*/*.py', { query: '?raw', import: 'default' })
 
 const TABS = [
   { id: 'lesson', label: 'Lesson' },
+  { id: 'exercises', label: 'Exercises' },
   { id: 'code', label: 'Example code' },
   { id: 'run', label: 'Run it' },
 ]
 
+const loadCode = (glob, dir, kind) =>
+  Promise.all(
+    Object.keys(glob)
+      .filter((k) => k.startsWith(dir))
+      .sort()
+      .map((k) => glob[k]().then((content) => ({ name: k.split('/').pop(), content, kind }))),
+  )
+
+const EMPTY = { day: null, text: '', exercises: '', files: [], failed: false }
+
 function useLesson(day) {
-  const [state, setState] = useState({ day: null, text: '', examples: [], failed: false })
+  const [state, setState] = useState(EMPTY)
   useEffect(() => {
     let live = true
     const dir = `day-${String(day).padStart(2, '0')}`
-    const exampleKeys = Object.keys(exampleFiles)
-      .filter((k) => k.startsWith(`/src/examples/${dir}/`))
-      .sort()
     Promise.all([
       lessonFiles[`/src/book/${dir}/README.md`](),
-      Promise.all(exampleKeys.map((k) => exampleFiles[k]().then((content) => ({ name: k.split('/').pop(), content })))),
+      exerciseTexts[`/src/book/${dir}/EXERCISES.md`]?.() ?? '',
+      loadCode(exampleFiles, `/src/examples/${dir}/`, 'example'),
+      loadCode(exerciseFiles, `/src/exercises/${dir}/`, 'exercise'),
     ]).then(
-      ([text, examples]) => live && setState({ day, text: cleanLesson(text), examples, failed: false }),
-      () => live && setState({ day, text: '', examples: [], failed: true }),
+      ([text, exercises, examples, starters]) =>
+        live && setState({ day, text: cleanLesson(text), exercises, files: [...examples, ...starters], failed: false }),
+      () => live && setState({ ...EMPTY, day, failed: true }),
     )
     return () => {
       live = false
@@ -51,7 +64,8 @@ function Lesson({ day }) {
   const [params, setParams] = useSearchParams()
   const [routeOpen, setRouteOpen] = useState(false)
   const { isDone, toggleDay } = useProgress()
-  const { text, examples, loading, failed } = useLesson(day)
+  const { text, exercises, files, loading, failed } = useLesson(day)
+  const examples = files.filter((f) => f.kind === 'example')
 
   const lesson = getLesson(day)
   const week = weeks[lesson.week - 1]
@@ -75,6 +89,7 @@ function Lesson({ day }) {
   }, [routeOpen])
 
   const selectTab = (id) => setParams(id === 'lesson' ? {} : { tab: id }, { replace: true })
+  const exerciseCount = (exercises.match(/^## /gm) || []).length
 
   return (
     <>
@@ -114,7 +129,7 @@ function Lesson({ day }) {
           </p>
           <h1 className="display mt-3 max-w-[18ch] text-[clamp(2.25rem,5.5vw,4rem)]">{lesson.title}</h1>
 
-          <div role="tablist" aria-label="Parts of this day" className="mt-8 flex gap-1 border-b border-line">
+          <div role="tablist" aria-label="Parts of this day" className="mt-8 flex gap-1 overflow-x-auto border-b border-line">
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -124,12 +139,13 @@ function Lesson({ day }) {
                 aria-selected={tab === t.id}
                 aria-controls="tabpanel"
                 onClick={() => selectTab(t.id)}
-                className={`-mb-px min-h-11 border-b-[3px] px-3 font-semibold sm:px-4 ${
+                className={`-mb-px min-h-11 shrink-0 whitespace-nowrap border-b-[3px] px-3 font-semibold sm:px-4 ${
                   tab === t.id ? 'border-blaze' : 'border-transparent text-ink-soft hover:text-ink'
                 }`}
               >
                 {t.label}
-                {t.id === 'code' && !loading && <span className="ml-1.5 font-normal text-ink-soft">{examples.length}</span>}
+                {!loading && t.id === 'code' && <span className="ml-1.5 font-normal text-ink-soft">{examples.length}</span>}
+                {!loading && t.id === 'exercises' && <span className="ml-1.5 font-normal text-ink-soft">{exerciseCount}</span>}
               </button>
             ))}
           </div>
@@ -165,6 +181,14 @@ function Lesson({ day }) {
                   </nav>
                 )}
               </div>
+            ) : tab === 'exercises' ? (
+              exercises ? (
+                <article className="lesson-prose exercises">
+                  <Markdown exercises>{exercises}</Markdown>
+                </article>
+              ) : (
+                <p className="max-w-[40rem]">Day {day} has no exercises yet.</p>
+              )
             ) : tab === 'code' ? (
               examples.length ? (
                 <div className="max-w-[52rem] space-y-10">
@@ -182,7 +206,7 @@ function Lesson({ day }) {
                 </p>
               )
             ) : (
-              <CodeRunner examples={examples} />
+              <CodeRunner key={day} files={files} initialFile={params.get('file')} />
             )}
           </div>
 

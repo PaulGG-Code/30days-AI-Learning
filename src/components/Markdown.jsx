@@ -1,6 +1,8 @@
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
+import rehypeRaw from 'rehype-raw'
+import { Link } from 'react-router-dom'
 import CodeBlock from './CodeBlock'
 
 export const slugify = (text) =>
@@ -62,9 +64,29 @@ const components = {
   ),
 }
 
-export default function Markdown({ children }) {
+// In exercises, a mention of a starter file opens it in the runner.
+const exerciseComponents = {
+  ...components,
+  code: ({ className, children }) => {
+    const name = textOf(children)
+    return !className && /^exercise_\w+\.py$/.test(name) ? (
+      <Link to={`?tab=run&file=${name}`} className="exercise-file">
+        <code>{name}</code>
+      </Link>
+    ) : (
+      <code className={className}>{children}</code>
+    )
+  },
+}
+
+// `exercises` also allows the <details> blocks that hide the answers.
+export default function Markdown({ children, exercises = false }) {
   return (
-    <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]} components={components}>
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
+      rehypePlugins={exercises ? [rehypeRaw, rehypeHighlight] : [rehypeHighlight]}
+      components={exercises ? exerciseComponents : components}
+    >
       {children}
     </ReactMarkdown>
   )

@@ -296,3 +296,36 @@
 .lesson-prose > :first-child {
   margin-top: 0;
 }
+
+/* ---------- Exercises ---------- */
+.exercises h2 {
+  font-size: 1.5rem;
+  padding-top: 1.5em;
+  border-top: 1px solid var(--color-line);
+}
+.exercises h2:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+.exercises details {
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-raised);
+  padding: 0 1.1rem;
+}
+.exercises details > * + * {
+  margin-top: 1em;
+}
+.exercises details[open] {
+  padding-bottom: 1.1rem;
+}
+.exercises summary {
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0.75rem 0;
+}
+.exercises .exercise-file {
+  text-decoration-style: dotted;
+}

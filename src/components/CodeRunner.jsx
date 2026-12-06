@@ -3,7 +3,12 @@ import { Play, RotateCcw } from 'lucide-react'
 
 const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.25.1/full/'
 // Libraries with no browser build: code that imports them has to run elsewhere.
-const NOT_IN_BROWSER = ['tensorflow', 'keras', 'torch', 'transformers', 'datasets', 'evaluate', 'openai', 'fastapi', 'flask', 'uvicorn']
+const NOT_IN_BROWSER = [
+  'tensorflow', 'keras', 'torch', 'transformers', 'datasets', 'evaluate', 'openai',
+  // these need downloads or network access the browser sandbox doesn't give Python
+  'nltk', 'gensim', 'wordcloud', 'requests',
+  'fastapi', 'flask', 'uvicorn',
+]
 // These start a web server, which a notebook can't usefully host either.
 const SERVERS = ['fastapi', 'flask', 'uvicorn']
 const SCRATCH = 'print("Hello, explorer")\n'
@@ -25,6 +30,28 @@ def _input(prompt=""):
     return answer
 
 builtins.input = _input
+`
+
+// Charts: draw off-screen, and turn every plt.show() into "hand the figure to
+// the page", so plots appear under the output in the order they were shown.
+const PLOT_SHIM = `
+import os
+os.environ["MPLBACKEND"] = "Agg"
+import base64, io
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as _plt
+
+_course_figs = []
+
+def _course_show(*args, **kwargs):
+    for num in _plt.get_fignums():
+        buf = io.BytesIO()
+        _plt.figure(num).savefig(buf, format="png", dpi=110, bbox_inches="tight")
+        _course_figs.append(base64.b64encode(buf.getvalue()).decode())
+    _plt.close("all")
+
+_plt.show = _course_show
 `
 
 let runtime // one Python runtime shared across lessons
@@ -54,24 +81,37 @@ function loadRuntime() {
 const blockedImports = (code) =>
   NOT_IN_BROWSER.filter((lib) => new RegExp(`^\\s*(?:import|from)\\s+${lib}\\b`, 'm').test(code))
 
-export default function CodeRunner({ examples }) {
-  const [file, setFile] = useState(0)
-  const starting = examples[file]?.content ?? SCRATCH
+export const cannotRunInBrowser = (code) => blockedImports(code).length > 0
+
+export default function CodeRunner({ files, initialFile }) {
+  const firstRunnable = Math.max(0, files.findIndex((f) => !cannotRunInBrowser(f.content)))
+  const wanted = files.findIndex((f) => f.name === initialFile)
+  const [file, setFile] = useState(wanted >= 0 ? wanted : firstRunnable)
+  const starting = files[file]?.content ?? SCRATCH
   const [code, setCode] = useState(starting)
   const [status, setStatus] = useState('idle') // idle | loading | running | done | error
   const [output, setOutput] = useState('')
+  const [figures, setFigures] = useState([])
   const [copied, setCopied] = useState(false)
   const runId = useRef(0)
 
   useEffect(() => {
+    if (wanted >= 0) setFile(wanted)
+  }, [wanted])
+
+  useEffect(() => {
+    runId.current++ // abandon any run still in flight
     setCode(starting)
     setStatus('idle')
     setOutput('')
+    setFigures([])
   }, [starting])
 
   const blocked = blockedImports(code)
   const needsServer = blocked.some((lib) => SERVERS.includes(lib))
   const busy = status === 'loading' || status === 'running'
+  const examples = files.filter((f) => f.kind === 'example')
+  const exercises = files.filter((f) => f.kind === 'exercise')
 
   async function copy() {
     try {
@@ -87,6 +127,7 @@ export default function CodeRunner({ examples }) {
     if (blocked.length) return
     const id = ++runId.current
     setOutput('')
+    setFigures([])
     setStatus('loading')
     let py
     try {
@@ -108,17 +149,36 @@ export default function CodeRunner({ examples }) {
     }
     py.setStdout({ batched: write })
     py.setStderr({ batched: write })
+    const plots = /\bmatplotlib\b/.test(code)
+    const collectFigures = () => {
+      if (!plots) return []
+      try {
+        py.runPython('_course_show()')
+        const figs = py.globals.get('_course_figs')
+        const list = figs.toJs()
+        figs.destroy()
+        return list
+      } catch {
+        return []
+      }
+    }
+    // Each run gets a clean namespace, so one run can't lean on leftovers from the last.
+    const scope = py.toPy({ __name__: '__main__' })
     try {
       await py.loadPackagesFromImports(code)
       if (id !== runId.current) return
       setStatus('running')
       await py.runPythonAsync(INPUT_SHIM)
-      await py.runPythonAsync(code)
+      if (plots) await py.runPythonAsync(PLOT_SHIM)
+      await py.runPythonAsync(code, { globals: scope })
       if (id !== runId.current) return
+      const figs = collectFigures()
       setStatus('done')
-      setOutput(out.trimEnd() || 'The code ran and printed nothing.')
+      setFigures(figs)
+      setOutput(out.trimEnd() || (figs.length ? '' : 'The code ran and printed nothing.'))
     } catch (err) {
       if (id !== runId.current) return
+      setFigures(collectFigures())
       if (err.type === 'InputCancelled') {
         setStatus('done')
         setOutput(`${out}Stopped, because the input dialog was cancelled.`)
@@ -131,9 +191,10 @@ export default function CodeRunner({ examples }) {
           ? `${out}This code needs the "${missing[1]}" library, which isn’t available in the browser. Copy the code into a Google Colab notebook or run it on your own computer.`
           : (out + String(err.message ?? err)).trimEnd(),
       )
+    } finally {
+      scope.destroy()
     }
   }
-
   // Tab inserts spaces instead of leaving the editor; Escape releases focus.
   function onKeyDown(e) {
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
@@ -175,25 +236,36 @@ export default function CodeRunner({ examples }) {
         </p>
       ) : (
         <p className="max-w-[40rem] text-ink-soft">
-          {examples.length
-            ? 'Edit the example and run it. Python runs in this browser tab, so nothing is installed and nothing is sent anywhere.'
-            : 'This day has no example file. Use the editor to try out ideas from the lesson; Python runs in this browser tab.'}
+          {files.length
+            ? 'Edit the code and run it. Python runs in this browser tab, so nothing is installed and nothing is sent anywhere.'
+            : 'Use the editor to try out ideas from the lesson. Python runs in this browser tab.'}
         </p>
       )}
 
-      {examples.length > 1 && (
+      {files.length > 1 && (
         <label className="mt-5 flex flex-wrap items-center gap-2 text-sm font-semibold">
-          Example file
+          File
           <select
             value={file}
             onChange={(e) => setFile(Number(e.target.value))}
-            className="h-10 rounded-lg border border-ink/40 bg-raised px-2 font-mono text-sm font-normal"
+            className="h-10 max-w-full rounded-lg border border-ink/40 bg-raised px-2 font-mono text-sm font-normal"
           >
-            {examples.map((ex, i) => (
-              <option key={ex.name} value={i}>
-                {ex.name}
-              </option>
-            ))}
+            {[
+              ['Examples', examples],
+              ['Exercises', exercises],
+            ].map(
+              ([label, group]) =>
+                group.length > 0 && (
+                  <optgroup key={label} label={label}>
+                    {group.map((f) => (
+                      <option key={f.name} value={files.indexOf(f)}>
+                        {f.name}
+                        {cannotRunInBrowser(f.content) ? ' (copy only)' : ''}
+                      </option>
+                    ))}
+                  </optgroup>
+                ),
+            )}
           </select>
         </label>
       )}
@@ -246,6 +318,14 @@ export default function CodeRunner({ examples }) {
           {output || (busy ? '' : <span className="text-[#8fa89f]">Run the code to see what it prints.</span>)}
         </pre>
       </div>
+      {figures.map((png, i) => (
+        <img
+          key={i}
+          src={`data:image/png;base64,${png}`}
+          alt={`Chart ${i + 1} drawn by the code`}
+          className="mt-4 max-w-full rounded-[10px] border border-line bg-white"
+        />
+      ))}
     </div>
   )
 }
