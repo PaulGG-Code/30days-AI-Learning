@@ -45,7 +45,7 @@ export default function RouteList({ currentDay, onNavigate }) {
                   >
                     <span
                       className={`mt-px flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums ${
-                        done ? 'bg-blaze text-white' : current ? 'bg-paper text-ink' : 'border border-ink/40'
+                        done ? 'bg-blaze text-paper' : current ? 'bg-paper text-ink' : 'border border-ink/40'
                       }`}
                     >
                       {done ? <Check className="h-3.5 w-3.5" strokeWidth={3} aria-label={`Day ${day}, done`} /> : day}

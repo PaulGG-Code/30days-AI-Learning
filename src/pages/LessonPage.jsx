@@ -98,7 +98,7 @@ function Lesson({ day }) {
       {/* Small screens: the list of days slides over the page */}
       {routeOpen && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="All days">
-          <div className="absolute inset-0 bg-ink/50" onClick={() => setRouteOpen(false)} />
+          <div className="absolute inset-0 bg-black/60" onClick={() => setRouteOpen(false)} />
           <div data-route-scroll className="absolute inset-y-0 left-0 w-[min(22rem,88vw)] overflow-y-auto bg-paper px-2 pb-8 shadow-xl">
             <div className="sticky top-0 flex justify-end bg-paper py-2">
               <button
@@ -214,7 +214,7 @@ function Lesson({ day }) {
             <div className="mt-16 max-w-[52rem] border-t border-line pt-8">
               {done ? (
                 <p className="flex flex-wrap items-center gap-3 font-semibold">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blaze text-white">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blaze text-paper">
                     <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" />
                   </span>
                   Day {day} is done.

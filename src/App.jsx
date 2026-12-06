@@ -1,10 +1,14 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import HomePage from './pages/HomePage'
 import { dayPath } from './data/course'
 import { useProgress } from './lib/progress'
 
 // The lesson reader brings the markdown and highlighting code; the home page doesn't need it.
+// The copy hosted under the landing page is served from a subfolder with no
+// server-side routing, so it keeps its routes in the URL hash.
+const Router = import.meta.env.VITE_ROUTER === 'hash' ? HashRouter : BrowserRouter
+
 const LessonPage = lazy(() => import('./pages/LessonPage'))
 
 function ScrollToTop() {
@@ -23,7 +27,7 @@ function ResumeCourse() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <Router>
       <ScrollToTop />
       <Suspense fallback={null}>
       <Routes>
@@ -33,6 +37,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </Suspense>
-    </BrowserRouter>
+    </Router>
   )
 }

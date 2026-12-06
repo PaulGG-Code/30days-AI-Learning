@@ -97,7 +97,7 @@ export default function HomePage() {
                         <Link to={dayPath(day)} className="group flex items-start gap-3 rounded-lg py-2 leading-snug">
                           <span
                             className={`mt-px flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums ${
-                              isDone(day) ? 'bg-blaze text-white' : 'border border-ink/40'
+                              isDone(day) ? 'bg-blaze text-paper' : 'border border-ink/40'
                             }`}
                           >
                             {isDone(day) ? <Check className="h-3.5 w-3.5" strokeWidth={3} aria-label={`Day ${day}, done`} /> : day}

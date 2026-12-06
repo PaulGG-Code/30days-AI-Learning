@@ -1,14 +1,16 @@
 @import "tailwindcss";
 
 @theme static {
-  /* Survey-map palette: chart paper, spruce ink, a waymark magenta for the
-     route, and five elevation tints, one per week, lowland to summit. */
-  --color-paper: #eef2ec;
-  --color-raised: #f9fbf7;
-  --color-ink: #14302a;
-  --color-ink-soft: #4a625b;
-  --color-line: #c7d2c9;
-  --color-blaze: #b8155a;
+  /* Night-climb palette, shared with the landing page: spruce-dark ground,
+     bone text, a waymark magenta for the route, and five elevation tints,
+     one per week, lowland to summit. */
+  --color-paper: #0f2420;
+  --color-raised: #17322c;
+  --color-pit: #091815;
+  --color-ink: #eef2ec;
+  --color-ink-soft: #a9bdb4;
+  --color-line: #2d4b43;
+  --color-blaze: #e5588c;
   --color-week-1: #5e9c76;
   --color-week-2: #a8b659;
   --color-week-3: #e0b04e;
@@ -22,6 +24,7 @@
 
 @layer base {
   html {
+    color-scheme: dark;
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
   }
@@ -78,7 +81,7 @@
     color: var(--color-paper);
   }
   .btn-solid:hover {
-    background: #0b1f1b;
+    background: color-mix(in srgb, var(--color-ink) 86%, var(--color-paper));
   }
   .btn-quiet:hover {
     background: color-mix(in srgb, var(--color-ink) 8%, transparent);
@@ -163,7 +166,7 @@
   .lesson-prose :not(pre) > code {
     font-family: var(--font-mono);
     font-size: 0.85em;
-    background: color-mix(in srgb, var(--color-ink) 9%, transparent);
+    background: color-mix(in srgb, var(--color-ink) 13%, transparent);
     padding: 0.12em 0.35em;
     border-radius: 4px;
   }
@@ -193,8 +196,9 @@
   /* ---------- Code ---------- */
   .code-block {
     position: relative;
-    background: var(--color-ink);
+    background: var(--color-pit);
     color: #e4ece4;
+    border: 1px solid var(--color-line);
     border-radius: 10px;
   }
   .code-block pre {
