@@ -4,7 +4,7 @@
 // numbering with deeper lessons, grouped into stages rather than weeks.
 export const CORE_DAYS = 30
 // Lessons published so far. Stages that start after this number stay hidden.
-export const TOTAL_DAYS = 50
+export const TOTAL_DAYS = 70
 
 export const parts = [
   {

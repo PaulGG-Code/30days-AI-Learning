@@ -31,6 +31,10 @@ WORLD = {
     "cave": ("mountain", "dark"), "well": ("village", "deep"), "mill": ("river", "tall"),
     "tower": ("mountain", "old"), "farm": ("village", "quiet"), "inn": ("road", "warm"),
     "gate": ("road", "tall"), "hut": ("lake", "small"), "mine": ("forest", "deep"),
+    "barn": ("valley", "wide"), "pond": ("forest", "cold"), "shrine": ("mountain", "quiet"),
+    "forge": ("village", "warm"), "dock": ("coast", "old"), "wall": ("coast", "tall"),
+    "garden": ("valley", "small"), "stable": ("road", "dark"), "tunnel": ("mountain", "cold"),
+    "market": ("village", "wide"), "orchard": ("valley", "old"), "ferry": ("river", "wide"),
 }
 THINGS = list(WORLD)
 
@@ -48,7 +52,7 @@ def narrative_sentence():
     ])
 
 
-text = " ".join(narrative_sentence() for _ in range(3000))
+text = " ".join(narrative_sentence() for _ in range(4000))
 
 # --- Tokeniser: characters, plus special tokens that no text can produce ----------------
 chars = sorted(set(text + "y,"))
@@ -91,7 +95,7 @@ def dialogue(thing, kind, short):
 
 all_dialogues = [dialogue(t, k, s) for t in THINGS for k in ("near", "like") for s in (False, True)]
 random.shuffle(all_dialogues)
-held_out, train_dialogues = all_dialogues[:12], all_dialogues[12:]     # 12 test, 36 train
+held_out, train_dialogues = all_dialogues[:16], all_dialogues[16:]     # 16 test, 80 train
 
 
 def chat_batch(dialogues):

@@ -6,7 +6,7 @@ shows what that buys and what it costs, with a simple cost model and no real
 network (so the numbers are counts and invented milliseconds, not measurements).
 
   1. Padding: prompts of different lengths packed into one rectangular array.
-  2. A burst of 48 requests served with batch sizes 1 to 32, two ways:
+  2. A burst of 240 requests served with batch sizes 1 to 32, two ways:
        static batching:     fill a batch, run it until its LONGEST request ends
        continuous batching: when a request ends, the next one takes its place
   3. Reusing a cached prefix: the work saved when requests share a long opening.
@@ -41,7 +41,7 @@ def step_time(n_sequences):
     return FIXED + PER_SEQ * n_sequences
 
 rng = np.random.default_rng(0)
-N_REQUESTS = 48
+N_REQUESTS = 240
 lengths = np.clip(rng.geometric(1 / 60, N_REQUESTS), 8, 300)  # tokens each request will generate
 total_tokens = int(lengths.sum())
 
@@ -80,8 +80,8 @@ def continuous_batching(batch_size):
 print(f"\n2. {N_REQUESTS} requests arrive together and generate {total_tokens} tokens in all "
       f"(shortest {lengths.min()}, longest {lengths.max()})")
 print(f"   one step for B sequences takes {FIXED:.0f} + {PER_SEQ} * B ms")
-print("                                    all requests    tokens/s for   average wait    average time")
-print("   method       batch   wasted      tokens/s        one request    to first token  to finish")
+print("                                 tokens/s,      tokens/s seen    average wait     average time")
+print("   method       batch   wasted   all requests   by one request   to first token   to finish")
 sizes = [1, 2, 4, 8, 16, 32]
 curves = {"static": [], "continuous": []}
 for batch_size in sizes:
@@ -90,8 +90,8 @@ for batch_size in sizes:
         throughput = total_tokens / (total_ms / 1000)
         waste_share = wasted / (wasted + total_tokens)
         curves[name].append((throughput, done.mean() / 1000))
-        print(f"   {name:<11}  {batch_size:5d}   {waste_share:6.0%}   {throughput:9.0f}   "
-              f"{1000 / step_time(batch_size):13.1f}   {first.mean() / 1000:12.1f} s   {done.mean() / 1000:9.1f} s")
+        print(f"   {name:<11}  {batch_size:5d}   {waste_share:6.0%}   {throughput:12.0f}   "
+              f"{1000 / step_time(batch_size):14.1f}   {first.mean() / 1000:12.1f} s   {done.mean() / 1000:10.1f} s")
 print("   'wasted' = share of slot-steps spent on requests that had already finished.")
 print("   Bigger batches: far more tokens per second in total, fewer per request.")
 
@@ -115,7 +115,7 @@ for name, style in [("static", "o--"), ("continuous", "s-")]:
 axes[0].plot(sizes, [1000 / step_time(b) for b in sizes], "k:", label="one request's own speed")
 axes[0].set(xlabel="batch size", ylabel="tokens per second", title="Throughput rises with batch size",
             xscale="log", yscale="log")
-axes[1].set(xlabel="batch size", ylabel="average seconds to finish", title="Time to finish, burst of 48",
+axes[1].set(xlabel="batch size", ylabel="average seconds to finish", title="Time to finish, burst of 240",
             xscale="log")
 for ax in axes:
     ax.set_xticks(sizes)
