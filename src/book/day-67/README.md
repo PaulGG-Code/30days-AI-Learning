@@ -39,7 +39,7 @@ Four things, for a model with `n` weights:
 
 1.  **The weights**: `n` numbers.
 2.  **The gradients**: one per weight, so `n` more.
-3.  **The optimiser state.** Adam (lesson 41) keeps two running averages for every weight, so `2n` more. Plain gradient descent keeps none.
+3.  **The optimiser state.** Adam (lessons 36 and 41) keeps two running averages for every weight, so `2n` more. Plain gradient descent keeps none.
 4.  **The activations.** Backpropagation (lesson 38) needs the intermediate results of the forward pass to compute gradients, so they are kept until the backward pass has used them.
 
 The first three depend only on the model. The fourth depends on how much data passes through at once: it grows in proportion to the **batch size** (sequences per step) times the **sequence length**, and the attention scores, one for every pair of positions, grow with the square of the sequence length.
