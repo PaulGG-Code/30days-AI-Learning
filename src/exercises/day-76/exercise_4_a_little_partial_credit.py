@@ -55,7 +55,7 @@ def train(verifier, pick_targets, seed=0, updates=200, batch=128, lr=3.0):
         grad = np.zeros(theta.size)
         np.add.at(grad, (states * 4 + actions).ravel(), weight.ravel())
         for a in range(4):
-            grad -= np.bincount((states * 4 + a).ravel(), (weight * probs[:, :, a]).ravel(), theta.size)
+            grad -= np.bincount((states * 4 + a).ravel().astype(int), (weight * probs[:, :, a]).ravel(), theta.size)
         theta += lr * grad.reshape(theta.shape) / batch
     return theta
 

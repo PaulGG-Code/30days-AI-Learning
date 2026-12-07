@@ -40,7 +40,7 @@ def plurality_vote(answers):
     """For each question (row), return the most common answer and the share
     of chains that gave it. Ties go to the smaller number."""
     # TODO 1: replace this placeholder. For each row, count how often each
-    # number appears (np.bincount(row, minlength=N_VALUES) does it), take the
+    # number appears (np.bincount(row.astype(int), minlength=N_VALUES)), take the
     # most common one as the winner, and its count / number of chains as the share.
     winners = answers[:, 0].copy()                 # placeholder: just trust chain 0
     shares = np.full(len(answers), 1.0 / answers.shape[1])

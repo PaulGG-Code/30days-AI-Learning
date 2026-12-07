@@ -73,7 +73,7 @@ def plurality_vote(answers):
     winners = np.zeros(len(answers), dtype=int)
     shares = np.zeros(len(answers))
     for q, row in enumerate(answers):
-        counts = np.bincount(row, minlength=N_VALUES)
+        counts = np.bincount(row.astype(int), minlength=N_VALUES)
         winners[q] = counts.argmax()               # argmax returns the first (smallest) on ties
         shares[q] = counts.max() / len(row)
     return winners, shares

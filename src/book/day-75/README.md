@@ -116,12 +116,12 @@ Our step network is perfect, which no real model is. So we make it fallible on p
 
 ```text
 PART 3. Each written step is wrong 2% of the time
-  length   4: every step right  92.6% (0.98**4 = 92.2%)   final answer right  92.8%
-  length   8: every step right  85.2% (0.98**8 = 85.1%)   final answer right  86.3%
-  length  16: every step right  73.2% (0.98**16 = 72.4%)   final answer right  76.4%
-  length  32: every step right  52.5% (0.98**32 = 52.4%)   final answer right  63.3%
-  length  64: every step right  27.6% (0.98**64 = 27.4%)   final answer right  53.3%
-  length 128: every step right   7.6% (0.98**128 =  7.5%)   final answer right  50.2%
+  length   4: every step right  91.9% (0.98**4 = 92.2%)   final answer right  92.0%
+  length   8: every step right  86.0% (0.98**8 = 85.1%)   final answer right  87.0%
+  length  16: every step right  72.6% (0.98**16 = 72.4%)   final answer right  76.4%
+  length  32: every step right  53.4% (0.98**32 = 52.4%)   final answer right  64.5%
+  length  64: every step right  28.4% (0.98**64 = 27.4%)   final answer right  53.8%
+  length 128: every step right   7.4% (0.98**128 =  7.5%)   final answer right  50.2%
   Parity forgives an even number of slips, so the answer drifts towards 50%, not 0%.
 ```
 
@@ -141,16 +141,16 @@ for k in [1, 3, 5, 11, 21, 41]:
 
 ```text
 PART 4. Self-consistency on strings of length 32: k chains, majority answer
-  k =  1: accuracy  62.7%   steps written per question:    32
-  k =  3: accuracy  69.2%   steps written per question:    96
-  k =  5: accuracy  73.9%   steps written per question:   160
-  k = 11: accuracy  82.0%   steps written per question:   352
-  k = 21: accuracy  89.1%   steps written per question:   672
-  k = 41: accuracy  96.0%   steps written per question:  1312
+  k =  1: accuracy  63.4%   steps written per question:    32
+  k =  3: accuracy  68.3%   steps written per question:    96
+  k =  5: accuracy  72.5%   steps written per question:   160
+  k = 11: accuracy  81.0%   steps written per question:   352
+  k = 21: accuracy  89.2%   steps written per question:   672
+  k = 41: accuracy  96.2%   steps written per question:  1312
   The same, when 15% of questions are misread identically by every chain:
-  k =  1: accuracy  59.1%
-  k = 11: accuracy  71.5%
-  k = 41: accuracy  81.7%
+  k =  1: accuracy  59.6%
+  k = 11: accuracy  72.2%
+  k = 41: accuracy  82.2%
   Voting removes independent slips. It cannot remove a mistake all chains share.
 ```
 

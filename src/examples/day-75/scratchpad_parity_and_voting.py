@@ -27,23 +27,28 @@ def train_network(X, y, seed=0, batch=64, lr=0.01):
     """Train with Adam (lesson 36) on log loss. Returns the four weight arrays."""
     rng = np.random.default_rng(seed)
     n_in = X.shape[1]
-    params = [rng.normal(0, 1 / np.sqrt(n_in), (n_in, HIDDEN)), np.zeros(HIDDEN),
-              rng.normal(0, 1 / np.sqrt(HIDDEN), HIDDEN), np.zeros(1)]
-    m = [np.zeros_like(p) for p in params]
-    v = [np.zeros_like(p) for p in params]
+    W1, b1 = rng.normal(0, 1 / np.sqrt(n_in), (n_in, HIDDEN)), np.zeros(HIDDEN)
+    W2, b2 = rng.normal(0, 1 / np.sqrt(HIDDEN), HIDDEN), np.zeros(1)
+    theta = np.concatenate([W1.ravel(), b1, W2, b2])     # all weights in one long vector
+    cut = np.cumsum([W1.size, HIDDEN, HIDDEN])
+    m, v = np.zeros_like(theta), np.zeros_like(theta)
+
+    def unpack(theta):
+        return [theta[:cut[0]].reshape(n_in, HIDDEN), theta[cut[0]:cut[1]], theta[cut[1]:cut[2]], theta[cut[2]:]]
+
     for t in range(1, TRAIN_STEPS + 1):
+        W1, b1, W2, b2 = unpack(theta)
         rows = rng.integers(0, len(X), batch)
         xb, yb = X[rows], y[rows]
-        hidden = np.tanh(xb @ params[0] + params[1])
-        prob = 1 / (1 + np.exp(-(hidden @ params[2] + params[3])))
+        hidden = np.tanh(xb @ W1 + b1)
+        prob = 1 / (1 + np.exp(-(hidden @ W2 + b2)))
         d_out = (prob - yb) / batch                       # gradient of log loss
-        d_hidden = np.outer(d_out, params[2]) * (1 - hidden ** 2)
-        grads = [xb.T @ d_hidden, d_hidden.sum(axis=0), hidden.T @ d_out, d_out.sum(keepdims=True)]
-        for i, g in enumerate(grads):
-            m[i] = 0.9 * m[i] + 0.1 * g
-            v[i] = 0.999 * v[i] + 0.001 * g * g
-            params[i] = params[i] - lr * (m[i] / (1 - 0.9 ** t)) / (np.sqrt(v[i] / (1 - 0.999 ** t)) + 1e-8)
-    return params
+        d_hidden = np.outer(d_out, W2) * (1 - hidden ** 2)
+        grad = np.concatenate([(xb.T @ d_hidden).ravel(), d_hidden.sum(axis=0), hidden.T @ d_out, [d_out.sum()]])
+        m = 0.9 * m + 0.1 * grad
+        v = 0.999 * v + 0.001 * grad * grad
+        theta = theta - lr * (m / (1 - 0.9 ** t)) / (np.sqrt(v / (1 - 0.999 ** t)) + 1e-8)
+    return unpack(theta)
 
 
 def predict(params, X):
@@ -107,7 +112,7 @@ print("    bits        ", " ".join(map(str, example[0])))
 print("    scratchpad  ", " ".join(map(str, solve_step_by_step(example)[0])))
 print(f"    answer: {solve_step_by_step(example)[0, -1]}  (the string has {example.sum()} ones)")
 for length in LENGTHS + [64, 256]:
-    test_bits, test_answer = make_strings(2000, length, seed=1000 + length)
+    test_bits, test_answer = make_strings(1000, length, seed=1000 + length)
     accuracy = (solve_step_by_step(test_bits)[:, -1] == test_answer).mean()
     print(f"  length {length:3d}: accuracy {accuracy:6.1%}   steps written: {length}")
 
@@ -116,7 +121,7 @@ SLIP = 0.02
 print(f"\nPART 3. Each written step is wrong {SLIP:.0%} of the time")
 rng = np.random.default_rng(7)
 for length in [4, 8, 16, 32, 64, 128]:
-    test_bits, test_answer = make_strings(5000, length, seed=2000 + length)
+    test_bits, test_answer = make_strings(3000, length, seed=2000 + length)
     pad = solve_step_by_step(test_bits, slip=SLIP, rng=rng)
     truth = np.cumsum(test_bits, axis=1) % 2
     clean = (pad == truth).all(axis=1).mean()                # not one wrong entry
@@ -126,7 +131,7 @@ for length in [4, 8, 16, 32, 64, 128]:
 print("  Parity forgives an even number of slips, so the answer drifts towards 50%, not 0%.")
 
 # --- Part 4: self-consistency -----------------------------------------------------------
-LENGTH, QUESTIONS, MAX_CHAINS = 32, 2000, 41
+LENGTH, QUESTIONS, MAX_CHAINS = 32, 1000, 41
 test_bits, test_answer = make_strings(QUESTIONS, LENGTH, seed=3000)
 rng = np.random.default_rng(11)
 # answers[q, c] = final answer of chain c on question q (each chain slips independently)

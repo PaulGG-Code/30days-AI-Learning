@@ -75,7 +75,7 @@ def policy_gradient(theta, targets, rewards, states, actions, probs, counted, us
     grad = np.zeros(theta.size)
     np.add.at(grad, (states * 4 + actions).ravel(), weight.ravel())             # chosen: +1
     for a in range(4):                                                          # all: -prob
-        grad -= np.bincount((states * 4 + a).ravel(), (weight * probs[:, :, a]).ravel(), theta.size)
+        grad -= np.bincount((states * 4 + a).ravel().astype(int), (weight * probs[:, :, a]).ravel(), theta.size)
     return grad.reshape(theta.shape) / len(targets)
 
 
