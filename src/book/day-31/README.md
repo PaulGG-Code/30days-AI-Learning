@@ -121,13 +121,7 @@ total_vec = np.sum(numbers * numbers)
 vec_seconds = time.perf_counter() - start
 ```
 
-```text
-   Python loop:    117.2 ms
-   numpy:            3.8 ms
-   Same answer: True. numpy was about 31 times faster.
-```
-
-The exact times change from run to run and from machine to machine, but the gap is always large. A good habit: if you find yourself writing a loop over the elements of an array, look for the numpy function that does the whole thing at once.
+On the machine used to write this lesson the loop took about 117 milliseconds and the numpy version about 4, with the same answer: roughly 30 times faster. The exact times change from run to run and from machine to machine, but the gap is always large. A good habit: if you find yourself writing a loop over the elements of an array, look for the numpy function that does the whole thing at once.
 
 ### Random numbers you can reproduce
 
