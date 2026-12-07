@@ -7,7 +7,7 @@ else's caption land far apart. Nobody tells the model that there are ten classes
 
   images    8x8 handwritten digits (scikit-learn), 64 numbers each
   captions  short templated sentences made in this file, e.g. "a bold three",
-            "the digit seven", turned into bag-of-words vectors (word counts)
+            "a handwritten seven", turned into bag-of-words vectors (word counts)
   encoders  ONE linear layer each, into a shared space of 16 numbers
   loss      the symmetric contrastive loss, gradients by hand, gradient-checked
 
@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt
 from sklearn.datasets import load_digits
 
 NAMES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
-TEMPLATES = ["a {style} {name}", "the digit {name}", "a handwritten {name}",
+TEMPLATES = ["a {style} {name}", "the {style} digit {name}", "a handwritten {name}",
              "{style} number {name}", "a picture of a {name}"]
 # Every word the text encoder has a column for. The last four never occur in training.
 VOCAB = sorted(set(" ".join(TEMPLATES).replace("{style}", "bold thin").replace("{name}", "").split())
@@ -30,9 +30,10 @@ TEMPERATURE = 0.1      # divides the similarities before the softmax
 
 # --- 1. Paired data: every image gets one caption ----------------------------------------
 digits = load_digits()
-images = digits.data / 16.0                               # (1797, 64)
+pixels = digits.data / 16.0                               # (1797, 64)
 labels = digits.target
-ink = images.sum(axis=1)                                  # total brightness: how heavy the strokes are
+ink = pixels.sum(axis=1)                                  # total brightness: how heavy the strokes are
+images = np.hstack([pixels, np.ones((len(pixels), 1))])   # a constant 1 gives the encoder a bias
 style = np.where(ink > np.median(ink), "bold", "thin")
 rng = np.random.default_rng(0)
 order = rng.permutation(len(images))
@@ -77,7 +78,7 @@ def embed_text(p, sentences):
 
 
 def loss_and_grads(p, x, c):
-    """x: (batch, 64) images, c: (batch, vocab) captions; row i of x belongs with row i of c."""
+    """x: (batch, 65) images, c: (batch, vocab) captions; row i of x belongs with row i of c."""
     batch = len(x)
     raw_i, raw_t = x @ p["W_image"], c @ p["W_text"]
     img, txt = unit(raw_i), unit(raw_t)
@@ -96,7 +97,7 @@ def loss_and_grads(p, x, c):
 
 def init_params(seed=1):
     r = np.random.default_rng(seed)
-    return {"W_image": r.normal(0, 0.1, (64, DIM)), "W_text": r.normal(0, 0.1, (len(VOCAB), DIM))}
+    return {"W_image": r.normal(0, 0.1, (images.shape[1], DIM)), "W_text": r.normal(0, 0.1, (len(VOCAB), DIM))}
 
 
 # --- 3. Gradient check ------------------------------------------------------------------------
@@ -170,7 +171,7 @@ def zero_shot(sentences):
 
 truth = labels[test_idx]
 print("\nZero-shot classification of held-out images (no classifier was trained):")
-for wording in ("the digit {}", "a picture of the handwritten digit {}", "a drawing of the numeral {}"):
+for wording in ("a handwritten {}", "a picture of the handwritten digit {}", "a drawing of the numeral {}"):
     accuracy = (zero_shot([wording.format(n) for n in NAMES]) == truth).mean()
     print(f"   '{wording.format('...')}'".ljust(48) + f"{accuracy:.3f}")
 bold = (zero_shot(["a thin digit", "a bold digit"]) == (style[test_idx] == "bold")).mean()
