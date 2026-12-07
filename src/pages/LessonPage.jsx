@@ -5,7 +5,7 @@ import SiteHeader from '@/components/SiteHeader'
 import RouteList from '@/components/RouteList'
 import Markdown, { cleanLesson, headingsOf } from '@/components/Markdown'
 import CodeRunner from '@/components/CodeRunner'
-import { getLesson, weeks, dayPath, TOTAL_DAYS } from '@/data/course'
+import { getLesson, weeks, dayPath, lessonLabel, CORE_DAYS, TOTAL_DAYS } from '@/data/course'
 import { useProgress } from '@/lib/progress'
 
 const lessonFiles = import.meta.glob('/src/book/day-*/README.md', { query: '?raw', import: 'default' })
@@ -36,7 +36,7 @@ function useLesson(day) {
     let live = true
     const dir = `day-${String(day).padStart(2, '0')}`
     Promise.all([
-      lessonFiles[`/src/book/${dir}/README.md`](),
+      lessonFiles[`/src/book/${dir}/README.md`]?.() ?? Promise.reject(new Error('missing lesson')),
       exerciseTexts[`/src/book/${dir}/EXERCISES.md`]?.() ?? '',
       loadCode(exampleFiles, `/src/examples/${dir}/`, 'example'),
       loadCode(exerciseFiles, `/src/exercises/${dir}/`, 'exercise'),
@@ -77,7 +77,7 @@ function Lesson({ day }) {
   const headings = headingsOf(text)
 
   useEffect(() => {
-    document.title = `Day ${day}: ${lesson.title} | The AI Explorer’s Guide`
+    document.title = `${lessonLabel(day)}: ${lesson.title} | The AI Explorer’s Guide`
     setRouteOpen(false)
   }, [day, lesson.title])
 
@@ -97,7 +97,7 @@ function Lesson({ day }) {
 
       {/* Small screens: the list of days slides over the page */}
       {routeOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="All days">
+        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="All lessons">
           <div className="absolute inset-0 bg-black/60" onClick={() => setRouteOpen(false)} />
           <div data-route-scroll className="absolute inset-y-0 left-0 w-[min(22rem,88vw)] overflow-y-auto bg-paper px-2 pb-8 shadow-xl">
             <div className="sticky top-0 flex justify-end bg-paper py-2">
@@ -124,12 +124,13 @@ function Lesson({ day }) {
         <main className="min-w-0 flex-1 pb-24 pt-8 sm:pt-12">
           <p className="flex items-center gap-2 text-[0.9375rem] font-semibold">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: `var(--color-week-${week.id})` }} />
-            Week {week.id}, day {day} of {TOTAL_DAYS}
+            {day <= CORE_DAYS ? `${week.label}, day ${day} of ${CORE_DAYS}` : `${week.label}: ${week.title}, lesson ${day} of ${TOTAL_DAYS}`}
             {!loading && !failed && <span className="font-normal text-ink-soft">About {minutes} min to read</span>}
           </p>
-          <h1 className="display mt-3 max-w-[18ch] text-[clamp(2.25rem,5.5vw,4rem)]">{lesson.title}</h1>
+          <h1 className="display mt-3 max-w-[20ch] text-[clamp(2.25rem,5.5vw,4rem)]">{lesson.title}</h1>
+          {week.after && <p className="mt-3 text-[0.9375rem] text-ink-soft">{week.after}</p>}
 
-          <div role="tablist" aria-label="Parts of this day" className="mt-8 flex gap-1 overflow-x-auto border-b border-line">
+          <div role="tablist" aria-label="Parts of this lesson" className="mt-8 flex gap-1 overflow-x-auto border-b border-line">
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -160,7 +161,7 @@ function Lesson({ day }) {
                 .
               </p>
             ) : loading ? (
-              <p className="text-ink-soft">Loading day {day}…</p>
+              <p className="text-ink-soft">Loading {lessonLabel(day).toLowerCase()}…</p>
             ) : tab === 'lesson' ? (
               <div className="flex gap-12">
                 <article className="lesson-prose min-w-0">
@@ -187,7 +188,7 @@ function Lesson({ day }) {
                   <Markdown exercises>{exercises}</Markdown>
                 </article>
               ) : (
-                <p className="max-w-[40rem]">Day {day} has no exercises yet.</p>
+                <p className="max-w-[40rem]">{lessonLabel(day)} has no exercises yet.</p>
               )
             ) : tab === 'code' ? (
               examples.length ? (
@@ -201,7 +202,7 @@ function Lesson({ day }) {
                 </div>
               ) : (
                 <p className="max-w-[40rem]">
-                  Day {day} has no example file.{' '}
+                  {lessonLabel(day)} has no example file.{' '}
                   {lesson.camp ? 'It’s a challenge day: the exercises are in the lesson itself.' : 'The lesson stands on its own.'}
                 </p>
               )
@@ -217,23 +218,23 @@ function Lesson({ day }) {
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blaze text-paper">
                     <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" />
                   </span>
-                  Day {day} is done.
+                  {lessonLabel(day)} is done.
                   <button type="button" className="font-normal underline underline-offset-2" onClick={() => toggleDay(day)}>
                     Undo
                   </button>
                 </p>
               ) : (
                 <button type="button" className="btn btn-solid" onClick={() => toggleDay(day)}>
-                  Mark day {day} done
+                  Mark {lessonLabel(day).toLowerCase()} done
                 </button>
               )}
 
-              <nav aria-label="Previous and next day" className="mt-10 grid gap-4 sm:grid-cols-2">
+              <nav aria-label="Previous and next lesson" className="mt-10 grid gap-4 sm:grid-cols-2">
                 {prev ? (
                   <Link to={dayPath(prev.day)} className="group rounded-xl border border-line p-4 hover:border-ink">
                     <span className="flex items-center gap-1.5 text-sm text-ink-soft">
                       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                      Day {prev.day}
+                      {lessonLabel(prev.day)}
                     </span>
                     <span className="mt-1 block font-semibold">{prev.title}</span>
                   </Link>
@@ -243,14 +244,14 @@ function Lesson({ day }) {
                 {next ? (
                   <Link to={dayPath(next.day)} className="group rounded-xl border border-line p-4 text-right hover:border-ink">
                     <span className="flex items-center justify-end gap-1.5 text-sm text-ink-soft">
-                      Day {next.day}
+                      {lessonLabel(next.day)}
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="mt-1 block font-semibold">{next.title}</span>
                   </Link>
                 ) : (
                   <Link to="/" className="rounded-xl border border-line p-4 text-right hover:border-ink">
-                    <span className="text-sm text-ink-soft">That was the last day</span>
+                    <span className="text-sm text-ink-soft">That was the last lesson</span>
                     <span className="mt-1 block font-semibold">Back to the route</span>
                   </Link>
                 )}

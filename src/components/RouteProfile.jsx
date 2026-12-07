@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { lessons, weeks, dayPath, TOTAL_DAYS } from '@/data/course'
+import { lessons as allLessons, coreWeeks as weeks, dayPath, CORE_DAYS as TOTAL_DAYS } from '@/data/course'
+
+// The chart covers part one, the thirty-day route.
+const lessons = allLessons.slice(0, TOTAL_DAYS)
 
 // The month drawn as a trail's elevation profile: thirty waypoints climbing
 // through five bands, with a flat stretch at each weekend camp. The heights
@@ -27,11 +30,12 @@ const weekColor = (id) => `var(--color-week-${id})`
 export default function RouteProfile({ completed, next }) {
   const [hover, setHover] = useState(null)
   const navigate = useNavigate()
-  const shown = hover ?? next ?? TOTAL_DAYS
+  const nextOnRoute = next !== null && next <= TOTAL_DAYS ? next : null
+  const shown = hover ?? nextOnRoute ?? TOTAL_DAYS
   const lesson = lessons[shown - 1]
   const line = lessons.map((l) => pt(l.day)).join(' ')
   // Walked stretch: up to the last day completed without a gap.
-  const walkedTo = next === null ? TOTAL_DAYS : next - 1
+  const walkedTo = nextOnRoute === null ? TOTAL_DAYS : nextOnRoute - 1
   const walked = lessons.slice(0, walkedTo).map((l) => pt(l.day)).join(' ')
   const labelLeft = (x(shown) / W) * 100
   const flip = labelLeft > 55
@@ -46,7 +50,7 @@ export default function RouteProfile({ completed, next }) {
         >
           <div className="font-semibold">
             Day {shown}
-            {hover === null && next !== null && <span className="text-blaze"> {completed.length ? 'is next' : 'starts here'}</span>}
+            {hover === null && nextOnRoute !== null && <span className="text-blaze"> {completed.length ? 'is next' : 'starts here'}</span>}
           </div>
           <div className="text-ink-soft">{lesson.title}</div>
         </div>
@@ -55,7 +59,7 @@ export default function RouteProfile({ completed, next }) {
           viewBox={`0 0 ${W} ${H}`}
           className="block w-full"
           role="img"
-          aria-label={`Route of the course: 30 days in five weeks. ${completed.length} of 30 days completed.`}
+          aria-label={`Part one of the course: 30 days in five weeks. ${completed.filter((d) => d <= TOTAL_DAYS).length} of 30 days completed.`}
           onMouseLeave={() => setHover(null)}
         >
           {/* Elevation bands, one per week */}

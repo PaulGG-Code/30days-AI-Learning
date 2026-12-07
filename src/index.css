@@ -16,6 +16,12 @@
   --color-week-3: #e0b04e;
   --color-week-4: #c98652;
   --color-week-5: #8474b0;
+  /* Part two, above the summit: water, sky, dusk, sand, snow. */
+  --color-week-6: #4fa3a5;
+  --color-week-7: #5b8fc7;
+  --color-week-8: #b07cc6;
+  --color-week-9: #cbbf8e;
+  --color-week-10: #e6e2d3;
 
   --font-display: "Bricolage Grotesque Variable", "Arial Narrow", system-ui, sans-serif;
   --font-body: "Literata Variable", Georgia, "Times New Roman", serif;
