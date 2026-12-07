@@ -46,7 +46,8 @@ def windows(text):
 
 
 X_train, y_train = windows(train_text)
-X_val, y_val = windows(val_text)
+X_val, y_val = windows(val_text)                 # all held-out text: for the final evaluation
+X_watch, y_watch = X_val[:600], y_val[:600]      # a small fixed part: cheap enough to check often
 
 
 # --- Model and optimiser (lesson 68), in compact form -------------------------------
@@ -113,7 +114,7 @@ def train(run, until_step, bad_steps=(), skip_steps=()):
             w[k] -= lr * (run["m"][k] / (1 - 0.9 ** (step + 1))) / (
                 np.sqrt(run["v"][k] / (1 - 0.99 ** (step + 1))) + 1e-8)
         update_ratio = norm({k: w[k] - before[k] for k in w}) / norm(before)
-        val_loss = loss_and_gradient(w, X_val, y_val, want_gradient=False)[0]
+        val_loss = loss_and_gradient(w, X_watch, y_watch, want_gradient=False)[0]
         run["log"].append((step + 1, lr, loss, val_loss, grad_norm, update_ratio))
     return run
 
@@ -129,11 +130,11 @@ def show(log, steps):
 started = time.perf_counter()
 healthy = train(new_run(), STEPS)
 elapsed = time.perf_counter() - started
-print(f"Stream of {len(y_train):,} training windows, each used once. {V} distinct characters.")
+print(f"A stream of {len(y_train):,} training windows, each used at most once. {V} distinct characters.")
 print("\n1. A healthy run")
 show(healthy["log"], [1, 25, 50, 100, 150, 200, 250, 300, 350, 400])
 print(f"   throughput: about {STEPS * BATCH / elapsed:,.0f} tokens per second on this machine "
-      f"(including the per-step evaluation)")
+      f"(your number will differ)")
 
 # --- 2. The same run with a corrupted shard at steps 201-208 ------------------------
 BAD = range(200, 208)
@@ -150,10 +151,11 @@ print(f"\n3. Steps whose training loss is more than 1.5 x the median of the prev
 
 # --- 4. Repair: back to the checkpoint, skip the bad batches -------------------------
 repaired = train(copy.deepcopy(checkpoint), STEPS, skip_steps=BAD)
-print("\n4. Final validation loss")
+print("\n4. Final loss on all the held-out text")
 for label, run in [("healthy run", healthy), ("fault, carried on regardless", faulty),
                    ("fault, restarted from step 150, bad batches skipped", repaired)]:
-    print(f"   {label:<54}{run['log'][-1][3]:.3f}")
+    final = loss_and_gradient(run["w"], X_val, y_val, want_gradient=False)[0]
+    print(f"   {label:<54}{final:.3f}")
 
 # --- 5. Evaluating the base model ---------------------------------------------------
 w = healthy["w"]
@@ -178,14 +180,17 @@ def complete(prompt, n):
     return out[len(prompt):]
 
 
-probes = [("the expl", "orer"), ("the old map", "maker"), ("before the r", "ain"), ("a quiet val", "ley"),
-          ("in the mor", "ning"), ("without a w", "ord"), ("the high p", "ass"), ("the gla", "cier")]
+probes = [("local", "the old map", "maker"), ("local", "in the mor", "ning"),
+          ("local", "without a w", "ord"), ("local", "the high p", "ass"),
+          ("long-range", "the expl", "orer"), ("long-range", "before the r", "ain"),
+          ("long-range", "a quiet val", "ley"), ("unseen word", "the gla", "cier")]
 print("\n6. Probes: prompts with a known continuation (greedy decoding)")
 correct = 0
-for prompt, expected in probes:
+for kind, prompt, expected in probes:
     answer = complete(prompt, len(expected))
     correct += answer == expected
-    print(f"   {prompt + '...':<17} expected {expected!r:<8} got {answer!r:<8} {'ok' if answer == expected else 'WRONG'}")
+    print(f"   {kind:<12} {prompt + '...':<16} expected {expected!r:<8} got {answer!r:<8}"
+          f"{'ok' if answer == expected else 'WRONG'}")
 print(f"   {correct} of {len(probes)} correct")
 
 sample_rng, out = np.random.default_rng(5), "the"
