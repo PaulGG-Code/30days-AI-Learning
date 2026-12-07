@@ -56,14 +56,7 @@ With `numeric_gradient` written but the bug still in place, the check prints `DI
 
 ```python
 """
-Lesson 35, Exercise 3: Catch a bug with a gradient check
-
-This is the lesson's network (64 -> 32 -> 10 on the 8x8 digits), but the backward
-pass below contains ONE bug. The script runs and the network even learns something,
-which is exactly why this kind of bug is dangerous.
-
-Your job: write the gradient check, use it to find which gradients are wrong,
-then fix the bug.
+Lesson 35, Exercise 3 (solution): Catch a bug with a gradient check
 """
 import numpy as np
 from sklearn.datasets import load_digits
@@ -120,12 +113,7 @@ def backward(params, probs, Y, cache):
 
 
 def numeric_gradient(params, name, index, X, Y, eps=1e-5):
-    """Estimate d(loss)/d(params[name][index]) without using backward().
-
-    TODO 1: nudge params[name][index] up by eps and compute the loss, nudge it down
-            by eps and compute the loss, put the original value back, and return
-            (loss_plus - loss_minus) / (2 * eps).
-    """
+    """Estimate d(loss)/d(params[name][index]) without using backward()."""
     original = params[name][index]
     params[name][index] = original + eps
     loss_plus = cross_entropy(forward(params, X)[0], Y)
@@ -196,15 +184,7 @@ The pattern for every layer is the same three moves: pass the gradient back thro
 
 ```python
 """
-Lesson 35, Exercise 4: Add a second hidden layer
-
-The network is now 64 -> 32 -> 16 -> 10: two hidden layers instead of one.
-The forward pass is already written. The backward pass only computes the
-gradients of the LAST layer (W3, b3); the others are left at zero, so the first
-two layers never change and the network learns far less than it could.
-
-Your job: finish backward() by applying the chain rule two more times.
-The gradient check below tells you when every gradient is right.
+Lesson 35, Exercise 4 (solution): Add a second hidden layer (64 -> 32 -> 16 -> 10)
 """
 import numpy as np
 from sklearn.datasets import load_digits
