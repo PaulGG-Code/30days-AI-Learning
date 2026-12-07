@@ -5,7 +5,7 @@ import SiteHeader from '@/components/SiteHeader'
 import RouteList from '@/components/RouteList'
 import Markdown, { cleanLesson, headingsOf } from '@/components/Markdown'
 import CodeRunner from '@/components/CodeRunner'
-import { getLesson, weeks, dayPath, lessonLabel, CORE_DAYS, TOTAL_DAYS } from '@/data/course'
+import { getLesson, weeks, stageColor, dayPath, lessonLabel, CORE_DAYS, TOTAL_DAYS } from '@/data/course'
 import { useProgress } from '@/lib/progress'
 
 const lessonFiles = import.meta.glob('/src/book/day-*/README.md', { query: '?raw', import: 'default' })
@@ -123,7 +123,7 @@ function Lesson({ day }) {
 
         <main className="min-w-0 flex-1 pb-24 pt-8 sm:pt-12">
           <p className="flex items-center gap-2 text-[0.9375rem] font-semibold">
-            <span className="h-2.5 w-2.5 rounded-full" style={{ background: `var(--color-week-${week.id})` }} />
+            <span className="h-2.5 w-2.5 rounded-full" style={{ background: stageColor(week.id) }} />
             {day <= CORE_DAYS ? `${week.label}, day ${day} of ${CORE_DAYS}` : `${week.label}: ${week.title}, lesson ${day} of ${TOTAL_DAYS}`}
             {!loading && !failed && <span className="font-normal text-ink-soft">About {minutes} min to read</span>}
           </p>
