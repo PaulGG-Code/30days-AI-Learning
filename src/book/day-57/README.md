@@ -55,7 +55,7 @@ inputs not scaled     16.524    1e-09   1.040   1.098   0.33   0.33     3e+03   
 too little data        1.088    3e-06   0.001   0.002   1.00   0.63     7e-03     3%
 ```
 
-Notice first what the accuracy columns alone would tell you. Five of the six faulty versions end at about 0.33, the score of guessing among three classes. Five different faults, one symptom. The other columns are what tell them apart.
+Notice first what the accuracy columns alone would tell you. Five of the six faulty versions end at or near 0.33 on held-out data, the score of guessing among three classes. Five different faults, one symptom. The other columns are what tell them apart.
 
 ## Check 1: start small, and know the loss at the start
 
@@ -63,7 +63,7 @@ Before anything else, make the problem small: a small model, a small sample of t
 
 Then look at the loss before the first update. This is one of the few numbers you can predict. A network that knows nothing yet should give every class about the same probability, and the cross-entropy loss is then `-log(1 / number_of_classes) = log(number_of_classes)`. For three classes that is `log(3) = 1.099`. For Lesson 55's ten digits it was 2.303. For a language model with a vocabulary of 50,000 tokens it would be about 10.8.
 
-Six versions start within 0.01 of 1.099. The version with unscaled inputs starts at 16.5. Coordinates in the hundreds, pushed through the first layer, produce huge scores, and the network is confidently wrong before it has learned anything. One number, read before training began, and the fault is narrowed to the inputs or the output layer. (Our network initialises its last layer near zero for exactly this reason: so that the starting loss is `log(3)` when everything is right. If your last layer starts larger, expect a somewhat higher but still modest number.)
+Six versions start within about 0.01 of 1.099. The version with unscaled inputs starts at 16.5. Coordinates in the hundreds, pushed through the first layer, produce huge scores, and the network is confidently wrong before it has learned anything. One number, read before training began, and the fault is narrowed to the inputs or the output layer. (Our network initialises its last layer near zero for exactly this reason: so that the starting loss is `log(3)` when everything is right. If your last layer starts larger, expect a somewhat higher but still modest number.)
 
 ## Check 2: the gradient check
 
@@ -92,7 +92,7 @@ When is this check not needed? When a framework's autograd writes the backward p
 
 Take a dozen examples and train on only those, for many steps. A working network with a working optimiser must be able to memorise twelve examples and drive the loss to nearly zero. If it cannot learn twelve examples it will not learn twelve thousand, and now the failure reproduces in a fraction of a second.
 
-The healthy network reaches 0.001. Three versions fail in three different ways. Without the nonlinearity the loss stops at 0.863: the model is a single linear map however many layers it has (Lesson 35), and no straight boundary separates rings. With the learning rate at 30 the loss ends at 9.9, far above where it started, which is the signature of steps so large they throw the weights away. With unscaled inputs it stays at 1.04.
+The healthy network reaches 0.001. Three versions fail in three different ways. Without the nonlinearity the loss stops at 0.863: without a nonlinearity between them, stacked layers multiply out to a single matrix, so the model can only draw straight boundaries, and no straight boundary separates rings. With the learning rate at 30 the loss ends at 9.9, far above where it started, which is the signature of steps so large they throw the weights away. With unscaled inputs it stays at 1.04.
 
 The interesting row is "labels shuffled", which passes: 0.118, on its way to zero. The network happily memorises twelve points with meaningless labels. So this check clears the model and the optimiser, and tells you nothing about the data. Turn off dropout and other regularisation while you run it, since their job is to prevent memorising.
 

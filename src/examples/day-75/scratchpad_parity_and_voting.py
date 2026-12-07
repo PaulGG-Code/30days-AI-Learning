@@ -116,7 +116,7 @@ SLIP = 0.02
 print(f"\nPART 3. Each written step is wrong {SLIP:.0%} of the time")
 rng = np.random.default_rng(7)
 for length in [4, 8, 16, 32, 64, 128]:
-    test_bits, test_answer = make_strings(20000, length, seed=2000 + length)
+    test_bits, test_answer = make_strings(5000, length, seed=2000 + length)
     pad = solve_step_by_step(test_bits, slip=SLIP, rng=rng)
     truth = np.cumsum(test_bits, axis=1) % 2
     clean = (pad == truth).all(axis=1).mean()                # not one wrong entry
