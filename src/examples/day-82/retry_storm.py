@@ -1,7 +1,7 @@
 """
 Lesson 82 Example: A retry storm, and what stops it
 
-A server handles one request at a time and is comfortably loaded (70% busy).
+A server handles one request at a time and is comfortably loaded (50% busy).
 At t = 100 s it freezes for 25 seconds (a restart, say), then carries on.
 Clients give up on a request after 10 seconds. What happens next depends on
 what the clients and the server do about failures:
@@ -17,14 +17,14 @@ Everything is simulated; times are in seconds of simulated time.
 import heapq
 import numpy as np
 
-RATE, WORK, TIMEOUT = 0.7, 1.0, 10.0          # arrivals per second, mean seconds of work, client patience
+RATE, WORK, TIMEOUT = 0.5, 1.0, 10.0          # arrivals per second, mean seconds of work, client patience
 STALL_START, STALL_LENGTH = 100.0, 25.0
 HORIZON = 600.0                               # new users stop arriving after this
 MAX_RETRIES, BACKOFF, SHED_WAIT = 3, 4.0, 5.0
 
 def run(retry, shed, seed):
     """retry: 'never', 'at once' or 'backoff'. shed: does the server refuse work it cannot do in time?
-    Returns a list of (time, succeeded) for every attempt, the share of users served, and wasted work."""
+    Returns (time, succeeded) for every attempt, the share of users served, wasted work, number of users."""
     rng = np.random.default_rng(seed)
     events, t, n_users = [], 0.0, 0           # events: (time, attempt number, user), earliest first
     while t < HORIZON:
@@ -54,7 +54,7 @@ def run(retry, shed, seed):
             # Backoff with jitter: a random delay, from a range that doubles with every attempt.
             delay = 0.0 if retry == "at once" else rng.uniform(0, BACKOFF * 2 ** attempt)
             heapq.heappush(events, (failed_at + delay, attempt + 1, user))
-    return attempts, len(served) / n_users, wasted
+    return attempts, len(served) / n_users, wasted, n_users
 
 POLICIES = [
     ("A. never retry,   server accepts everything", "never", False),
@@ -71,7 +71,7 @@ print("   The server is frozen from t = 100 to t = 125.")
 edges = list(range(0, 480, 60))
 print("   policy" + " " * 41 + "".join(f"{f'{a}-{a + 60}':>11}" for a in edges))
 for name, retry, shed in POLICIES:
-    attempts, _, _ = run(retry, shed, seed=0)
+    attempts, _, _, _ = run(retry, shed, seed=0)
     times = np.array([t for t, _ in attempts])
     succeeded = np.array([ok for _, ok in attempts])
     cells = []
@@ -87,9 +87,9 @@ print("   policy                                         users served   attempts
 for name, retry, shed in POLICIES:
     served, per_user, wasted, late = [], [], [], []
     for seed in range(20):
-        attempts, share, waste = run(retry, shed, seed)
+        attempts, share, waste, n_users = run(retry, shed, seed)
         served.append(share)
-        per_user.append(len(attempts) / (RATE * HORIZON))
+        per_user.append(len(attempts) / n_users)
         wasted.append(waste)
         end = [ok for t, ok in attempts if HORIZON - 100 <= t < HORIZON]
         late.append(np.mean(end))
