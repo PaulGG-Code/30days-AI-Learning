@@ -66,7 +66,7 @@ def record(experiment, name, config, seed):
     """Run once and append ONE row to the log: what was run, and what came out."""
     val, test = run(config, seed)
     log.append({"experiment": experiment, "name": name, **BASELINE, **config,
-                "seed": seed, "val": 100 * val, "test": 100 * test})
+                "seed": seed, "val": round(100 * val, 2), "test": round(100 * test, 2)})
     return val
 
 
@@ -100,8 +100,8 @@ def search(name, candidates):
     best = int(np.argmax(scores))
     lr, wd = candidates[best]
     distinct = len({round(float(lr), 6) for lr, _ in candidates})
-    print(f"   {name:<30} best {100 * scores[best]:.1f}  at lr {lr:.3f}, weight decay {wd:.0e}"
-          f"   ({distinct} different learning rates tried)")
+    print(f"   {name:<30} best {100 * scores[best]:.1f} at lr {lr:.3f}, decay {wd:.0e}"
+          f"   ({distinct} learning rates tried)")
 
 
 decays = [1e-6, 1e-4, 1e-2]

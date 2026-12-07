@@ -16,7 +16,6 @@ _recording = True          # are we building the backward chain? (see no_grad)
 
 class no_grad:
     """with no_grad(): ... -> forward passes inside do not remember their history."""
-
     def __enter__(self):
         global _recording
         self.previous, _recording = _recording, False
@@ -26,7 +25,6 @@ class no_grad:
 
 class Tensor:
     """An array plus a note of what produced it (PyTorch: tensor.grad_fn)."""
-
     def __init__(self, data, grad_fn=None, parent=None):
         self.data, self.grad_fn, self.parent = np.asarray(data), grad_fn, parent
     def item(self):
@@ -40,7 +38,6 @@ class Tensor:
 
 class Parameter:
     """An array the optimiser is allowed to change, and a slot for its gradient."""
-
     def __init__(self, data):
         self.data, self.grad = data, np.zeros_like(data)
 
