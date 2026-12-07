@@ -52,9 +52,10 @@ def activation_numbers(cfg, batch, seq_len, checkpointing=False):
     """Numbers kept from the forward pass so that the backward pass can run."""
     d, layers, heads, vocab = cfg["d_model"], cfg["n_layers"], cfg["n_heads"], cfg["vocab"]
     tokens = batch * seq_len
-    # Per token, per block: about 16 arrays of width d (normed input, queries, keys,
-    # values, attention output, the 4d-wide MLP layer before and after its
-    # activation, residual sums) plus two rows of attention scores per head.
+    # Per token, per block: about 16 arrays of width d (2 normed inputs, queries,
+    # keys and values, 2 for the attention output, 8 for the 4d-wide MLP layer
+    # before and after its activation, 1 for the MLP output), plus two rows of
+    # attention scores per head (before and after the softmax).
     per_block = tokens * (16 * d + 2 * heads * seq_len)
     logits = 2 * tokens * vocab                  # logits and probabilities
     if checkpointing:
