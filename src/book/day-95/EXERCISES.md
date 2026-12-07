@@ -53,7 +53,7 @@ Open the "Run it" tab and pick `exercise_3_more_data_hurts.py` from the file lis
 import numpy as np
 
 # --- The lesson's problem, in compact form ------------------------------------------
-N_INPUTS, NOISE, N_TEST, P = 5, 0.2, 500, 40        # P = 40 features, fixed throughout
+N_INPUTS, NOISE, N_TEST, P = 5, 0.2, 300, 40        # P = 40 features, fixed throughout
 
 
 def make_problem(seed, n_train):
@@ -105,25 +105,25 @@ print(f"   seeds in which doubling the data from 20 to 40 made the model worse: 
 ```text
 Model fixed at 40 features. Test error as the TRAINING SET grows:
    training points   median of 20 seeds   seed 0
-                10                0.506    0.212
-                20                0.567    0.279
-                30                1.787    0.759
-                36                4.425    0.569
-                40               45.847     9.89   <-- n = p
-                44                3.354    0.332
-                50                1.222     0.56
-                60                0.682    0.338
-                80                0.345    0.296
-               160                0.164   0.0513
+                10                0.472    0.302
+                20                0.895    0.541
+                30                1.354    0.362
+                36                7.145      4.3
+                40               29.879      112   <-- n = p
+                44                3.770     1.03
+                50                1.211      1.3
+                60                0.531    0.282
+                80                0.384    0.226
+               160                0.159    0.042
 
 Against the criteria written down first:
    1. highest at n = p:              yes
-   2. peak at least 10x error at 20: yes (45.8 against 0.567)
-   3. error at 160 below error at 20: yes (0.164 against 0.567)
+   2. peak at least 10x error at 20: yes (29.9 against 0.895)
+   3. error at 160 below error at 20: yes (0.159 against 0.895)
    seeds in which doubling the data from 20 to 40 made the model worse: 20 of 20
 ```
 
-All three criteria are met. With the model fixed at 40 features, going from 20 training points to 40 multiplies the median test error by about 80, and it did so in every one of the 20 seeds. Only past 60 points does more data start to pay, and by 160 the error is well below where it began.
+All three criteria are met. With the model fixed at 40 features, going from 20 training points to 40 multiplies the median test error by more than 30, and the error rose in every one of the 20 seeds. Only at 60 points has more data started to pay, and by 160 the error is far below where it began.
 
 The mechanism is the lesson's, seen from the other side. With 20 points and 40 features there are many exact fits and the minimum-norm rule picks a gentle one. With 40 points there is exactly one, however contorted. The extra 20 points did not carry bad information; they removed the model's room to be gentle. Note what this does not say: it does not say data is harmful. It says that an unregularised model sitting exactly at its interpolation threshold is in the worst place it can be, whichever way it got there.
 
@@ -133,7 +133,7 @@ The mechanism is the lesson's, seen from the other side. With 20 points and 40 f
 
 A widely reproduced follow-up says the peak belongs to the unregularised fit: add a penalty on the size of the weights (ridge regression, the weight decay of earlier lessons) and it shrinks or disappears.
 
-Open the "Run it" tab and pick `exercise_4_ridge_removes_the_peak.py` from the file list. It repeats the lesson's experiment and prints the unpenalised curve. Complete the TODOs: implement the penalised fit, write down beforehand what "the peak is removed" will mean and what would count as the penalty doing harm, then try penalties of 0.001, 0.1 and 1.0. You are done when the script prints, for each penalty, whether your criteria are met. Then compare the best number in your table with the lesson's straight-line baseline of 0.193.
+Open the "Run it" tab and pick `exercise_4_ridge_removes_the_peak.py` from the file list. It repeats the lesson's experiment and prints the unpenalised curve. Complete the TODOs: implement the penalised fit, write down beforehand what "the peak is removed" will mean and what would count as the penalty doing harm, then try penalties of 0.001, 0.1 and 1.0. You are done when the script prints, for each penalty, whether your criteria are met. Then compare the best number in your table with the lesson's straight-line baseline of 0.213.
 
 <details>
 <summary>Show answer</summary>
@@ -142,7 +142,7 @@ Open the "Run it" tab and pick `exercise_4_ridge_removes_the_peak.py` from the f
 import numpy as np
 
 # --- The lesson's problem, in compact form ------------------------------------------
-N_INPUTS, NOISE, N_TEST, N, N_SEEDS = 5, 0.2, 500, 40, 20
+N_INPUTS, NOISE, N_TEST, N, N_SEEDS = 5, 0.2, 300, 40, 20
 SIZES = [5, 10, 20, 30, 36, 40, 44, 50, 80, 160, 640]
 
 
@@ -205,26 +205,26 @@ for penalty in PENALTIES[1:]:
 ```text
 Median test error over 20 seeds, n = 40 training points
    features p    penalty 0.0      penalty 0.001    penalty 0.1      penalty 1.0   
-            5             0.560            0.560            0.556            0.523
-           10             0.458            0.457            0.426            0.388
-           20             0.438            0.436            0.324            0.276
-           30             1.064            0.957            0.344            0.269
-           36             3.008            1.766            0.367            0.258
-           40            53.945            2.138            0.355            0.268   <-- p = n
-           44             4.748            1.925            0.338            0.262
-           50             2.766            1.653            0.369            0.239
-           80             1.172            1.121            0.341            0.227
-          160             0.612            0.603            0.377            0.216
-          640             0.419            0.417            0.352            0.232
+            5             0.625            0.625            0.625            0.623
+           10             0.506            0.506            0.503            0.465
+           20             0.476            0.474            0.437            0.334
+           30             0.746            0.646            0.349            0.263
+           36             4.071            2.008            0.326            0.262
+           40            59.495            2.217            0.337            0.237   <-- p = n
+           44             7.134            2.086            0.361            0.239
+           50             3.678            1.815            0.356            0.216
+           80             1.282            1.213            0.339            0.210
+          160             0.740            0.737            0.427            0.214
+          640             0.425            0.424            0.349            0.227
 
 Against the criteria written down first:
-   penalty 0.001  error at p = n is   5.1x the curve's best -> peak removed: NO    never >10% worse than no penalty: yes
-   penalty 0.1    error at p = n is   1.1x the curve's best -> peak removed: yes   never >10% worse than no penalty: yes
-   penalty 1.0    error at p = n is   1.2x the curve's best -> peak removed: yes   never >10% worse than no penalty: yes
+   penalty 0.001  error at p = n is   5.2x the curve's best -> peak removed: NO    never >10% worse than no penalty: yes
+   penalty 0.1    error at p = n is   1.0x the curve's best -> peak removed: yes   never >10% worse than no penalty: yes
+   penalty 1.0    error at p = n is   1.1x the curve's best -> peak removed: yes   never >10% worse than no penalty: yes
 ```
 
-Reproduced, for penalties of 0.1 and 1.0: the curve is nearly flat through `p = n`, and the penalised fit is never worse than the unpenalised one. A penalty of 0.001 is too weak: it cuts the peak from 54 to about 2, but that is still five times the curve's best. So "a penalty removes the peak" needs the words "if it is large enough", and the honest report includes the row where it was not.
+Reproduced, for penalties of 0.1 and 1.0: the curve is nearly flat through `p = n`, and the penalised fit is never worse than the unpenalised one. A penalty of 0.001 is too weak: it cuts the peak from 59 to about 2, but that is still five times the curve's best. So "a penalty removes the peak" needs the words "if it is large enough", and the honest report includes the row where it was not.
 
-Two further things the table shows. First, with a penalty of 1.0 the error keeps improving as the model grows, with no sign of either the U or the peak: the classical advice to stop at the sweet spot was advice about unregularised models. Second, the best number in the whole table is about 0.22, and the straight-line baseline scored 0.193. Even tuned, random cosine features are not the right tool for this problem. The reproduction succeeded and the method still lost to the baseline: those are separate questions, and a careful reader keeps them apart.
+Two further things the table shows. First, with a penalty of 1.0 the error keeps improving as the model grows, with no sign of either the U or the peak: the classical advice to stop at the sweet spot was advice about unregularised models. Second, the best number in the whole table is 0.210, and the lesson's straight-line baseline scored 0.213. Tuned with care, eighty random cosine features and a penalty draw level with five raw inputs and a ruler. The reproduction succeeded and the method still did not beat the baseline: those are separate questions, and a careful reader keeps them apart.
 
 </details>

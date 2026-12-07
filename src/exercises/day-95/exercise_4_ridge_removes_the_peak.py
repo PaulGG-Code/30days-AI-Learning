@@ -13,7 +13,7 @@ in advance what "the peak is removed" means, and check it.
 import numpy as np
 
 # --- The lesson's problem, in compact form ------------------------------------------
-N_INPUTS, NOISE, N_TEST, N, N_SEEDS = 5, 0.2, 500, 40, 20
+N_INPUTS, NOISE, N_TEST, N, N_SEEDS = 5, 0.2, 300, 40, 20
 SIZES = [5, 10, 20, 30, 36, 40, 44, 50, 80, 160, 640]
 
 

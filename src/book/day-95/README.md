@@ -48,7 +48,7 @@ One sentence, as pass one demands: test error is highest where the number of par
 
 ## The smallest experiment that could show it
 
-The paper's first demonstration used **random features**: pass the inputs through a fixed, random, never-trained layer, and fit only the output weights. That is cheap enough for us. We use 40 noisy training points from a hidden function of five inputs, and `p` random cosine features:
+One of the paper's demonstrations used **random features**: pass the inputs through a fixed, random, never-trained layer, and fit only the output weights. That is cheap enough for us. We use 40 noisy training points from a hidden function of five inputs, and `p` random cosine features:
 
 ```python
     directions = rng.normal(size=(n_features, N_INPUTS)) * bandwidth
@@ -88,11 +88,11 @@ D is there because of the "one scale" weakness above. If the peak stayed at 40 w
 
 ```text
 1. Baselines (test error = mean squared error, median of 20 seeds)
-   always predict the training mean      0.736
-   straight-line fit on the 5 raw inputs 0.193
+   always predict the training mean      0.751
+   straight-line fit on the 5 raw inputs 0.213
 ```
 
-Two numbers to hold everything else against. A model scoring near 0.736 has learned nothing. And keep the second line in mind; it comes back at the end.
+Two numbers to hold everything else against. A model scoring near 0.75 has learned nothing. And keep the second line in mind; it comes back at the end.
 
 ## The result
 
@@ -101,44 +101,44 @@ Each row below is the same experiment at a different model size, repeated on 20 
 ```text
 2. Test error against number of features p, with n = 40 training points
    features p   train error   test: median of 20   mean of 20    seed 0    seed 1
-            2         0.702                0.694        0.757     0.391     0.564
-            5         0.392                0.560        0.588     0.158     0.637
-           10         0.206                0.458        0.488     0.131     0.342
-           20         0.085                0.438        0.646     0.312     0.413
-           30         0.026                1.064         1.39     0.365     0.642
-           36         0.010                3.008         3.44      1.28      3.11
-           40         0.000               53.945     2.68e+03   2.99e+03       115   <-- p = n
-           44         0.000                4.748         8.05      5.12      2.34
-           50         0.000                2.766         3.44      1.82       2.6
-           60         0.000                1.860         2.11      1.07      2.08
-           80         0.000                1.172         1.45     0.878      1.39
-          120         0.000                0.783        0.977     0.537     0.897
-          160         0.000                0.612        0.787     0.375     0.832
-          320         0.000                0.464        0.596     0.268     0.468
-          640         0.000                0.419        0.487     0.279     0.366
+            2         0.654                0.764          0.8     0.428     0.578
+            5         0.495                0.625        0.647     0.359     0.588
+           10         0.275                0.506        0.581     0.179      0.75
+           20         0.068                0.476        0.588    0.0894     0.324
+           30         0.022                0.746         1.03     0.333     0.831
+           36         0.006                4.071         4.42       1.2      4.25
+           40         0.000               59.495          263      69.6      27.5   <-- p = n
+           44         0.000                7.134         10.2      5.95      5.41
+           50         0.000                3.678         5.04      2.02      3.42
+           60         0.000                2.155         2.62      1.25      1.95
+           80         0.000                1.282         1.51     0.629     0.973
+          120         0.000                0.779        0.997     0.545     0.598
+          160         0.000                0.740        0.844     0.428     0.559
+          320         0.000                0.473        0.575     0.289     0.485
+          640         0.000                0.425        0.487     0.279      0.43
 ```
 
-Read the median column downwards. From 2 to 20 features the error falls, and by 30 it has begun to rise: the classical U. Then, at exactly 40 features, it leaps to more than a hundred times its best value. Past 40 it falls at every step, and at 640 features, sixteen times as many adjustable numbers as training points, it is back where the best small model was.
+Read the median column downwards. From 2 to 20 features the error falls, and by 30 it has begun to rise: the classical U. Then, at exactly 40 features, it leaps to more than a hundred times its best value. Past 40 it falls at every step, and at 640 features, sixteen times as many adjustable numbers as training points, it is back level with the best small model.
 
 Why a peak there? At `p = n` there is exactly one weight vector that passes through all 40 noisy points, and the model must take it however contorted it is. Fitting the noise exactly with no room to spare needs very large weights, and large weights swing wildly between the training points. With more features there are many exact fits, and the minimum-norm rule picks the gentlest one. The more features, the gentler it can be.
 
-Notice the mean column at the peak: 2,680, against a median of 54. One or two seeds with enormous errors dominate an average. That is why the table reports the median, and it is something to check in any paper that reports means of a quantity that can explode.
+Notice the mean column at the peak: 263, against a median of 59. A few seeds with enormous errors dominate an average. That is why the table reports the median, and it is something to check in any paper that reports means of a quantity that can explode.
 
 ## One seed, and another scale
 
 ```text
 3. One seed at a time
-   seeds whose highest test error is at p = n: 18 of 20
-   height of that peak across seeds: lowest 3.18, median 53.9, highest 4.7e+04
-   seeds where the largest model beats that seed's best small model: 6 of 20
+   seeds whose highest test error is at p = n: 19 of 20
+   height of that peak across seeds: lowest 3.38, median 59.5, highest 1.85e+03
+   seeds where the largest model beats that seed's best small model: 10 of 20
 ```
 
-A single seed would nearly always have shown the peak in the right place, so the existence of the peak is robust. Its height is not: it ranges over four powers of ten. Anyone quoting "the error rises to 2,990 at the threshold" from seed 0 would be quoting an accident. And on the question of whether the large model beats the small one, a single seed would have said yes six times in twenty.
+A single seed would nearly always have shown the peak in the right place, so the existence of the peak is robust. Its height is not: it ranges from 3 to nearly 2,000. Anyone quoting "the error rises to 70 at the threshold" from seed 0 would be quoting an accident. And on the question of whether the large model beats the small one, a single seed would have said yes ten times in twenty: a coin toss.
 
 ```text
 4. Change the number of training points: where is the peak now?
-   n = 20: median test error is highest at p = 20 (20.3)
-   n = 80: median test error is highest at p = 80 (495)
+   n = 20: median test error is highest at p = 20 (23.2)
+   n = 80: median test error is highest at p = 80 (450)
 ```
 
 The peak moves with the data, as the claim says it must.
@@ -148,33 +148,33 @@ The peak moves with the data, as the claim says it must.
 ```text
 5. Checked against what we wrote down in advance
    A. train error zero from p = n on:        yes
-   B. peak at p = n, 10x best small model:   yes (peak 53.9 against 0.438)
+   B. peak at p = n, 10x best small model:   yes (peak 59.5 against 0.476)
    C. falls every step past the peak:        yes
    D. peak follows n:                        yes
-   E. largest model clearly below best small: NO (0.419 against 0.438)
+   E. largest model clearly below best small: NO (0.425 against 0.476)
 ```
 
-Four of five. The shape of the curve reproduces completely. The stronger statement, that the far end beats the classical sweet spot, does not: here it is a tie. Having written E down first, we cannot now call 0.419 against 0.438 a win. But a failed criterion is a question, not a verdict, so the file changes one detail it had fixed without much thought, the width of the random features:
+Four of five. The shape of the curve reproduces completely. The stronger statement, that the far end beats the classical sweet spot, does not: here the far end is only slightly ahead. Having written E down first, we cannot now call 0.425 against 0.476 a clear win: it is a gain of about a tenth, and we asked for a fifth. But a failed criterion is a question, not a verdict, so the file changes one detail it had fixed without much thought, the width of the random features:
 
 ```text
 6. Criterion E again, for three feature bandwidths (median of 20 seeds)
    bandwidth   best small model   largest model (p = 640)
-         0.3              0.317           1.281
-         0.5              0.438           0.419
-         0.7              0.531           0.258
+         0.3              0.337           1.387
+         0.5              0.476           0.425
+         0.7              0.753           0.279
 ```
 
-The answer to E runs from a clear no to a clear yes depending on a setting the one-sentence claim never mentions. That is what a result which is real but conditional looks like. It also shows how a careless reproduction goes wrong in either direction: stop at bandwidth 0.7 and report "confirmed", or at 0.3 and report "refuted".
+The answer to E runs from a clear no to a clear yes depending on a setting the one-sentence claim never mentions. Look also at where the large model wins: at bandwidth 0.7 the best small model scores 0.753, no better than predicting the mean, so the large model's victory there is over a weak opponent. That is what a result which is real but conditional looks like. It also shows how a careless reproduction goes wrong in either direction: stop at bandwidth 0.7 and report "confirmed", or at 0.3 and report "refuted".
 
-Now the baseline's second line. A straight-line fit scored 0.193. Not one random-feature model in the table, small or large, comes near it. Double descent is a claim about the shape of a curve, and we reproduced the shape. It was never a claim that these models are good for this problem, and without the baseline we might have left believing they were.
+Now the baseline's second line. A straight-line fit scored 0.213. Not one random-feature model in either table, small or large, matches it. Double descent is a claim about the shape of a curve, and we reproduced the shape. It was never a claim that these models are good for this problem, and without the baseline we might have left believing they were.
 
-**What differed**, for the record. The paper used real datasets with thousands of examples and several model families; we used synthetic data, 40 points, regression with squared error, and one family. Our test set is noise-free. Our criteria and thresholds are our own. We fixed the bandwidth before looking and then found it matters.
+**What differed**, for the record. The paper used real datasets with thousands of examples and several model families; we used synthetic data, 40 points, regression with squared error, and one family. Our test set is 300 noise-free points. Our criteria and thresholds are our own. We fixed the bandwidth before looking and then found it matters.
 
 ## Common mistakes, and how to know you have understood
 
 *   **Starting with the full system.** If the claim cannot be made to appear in a small setting, a large one will only hide why.
 *   **Skipping the baseline.** Every number above needed the two baseline lines to mean anything.
-*   **Deciding what counts after seeing the result.** With no criteria written down, 0.419 against 0.438 becomes "consistent with the paper".
+*   **Deciding what counts after seeing the result.** With no criteria written down, 0.425 against 0.476 becomes "confirmed".
 *   **Tuning until it matches.** Trying settings until the paper's number appears, then reporting only that one, reproduces nothing. Our bandwidth table reports all three.
 *   **Treating a failure to match as a refutation.** First suspect your own code, then the details you did not match, and only then the paper.
 

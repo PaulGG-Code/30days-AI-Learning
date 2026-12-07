@@ -11,7 +11,7 @@ THE SMALLEST EXPERIMENT THAT COULD SHOW IT: random features plus least squares.
   - p random cosine features of the inputs (fixed, never trained)
   - fit the p output weights by least squares; when many weight vectors fit
     equally well, take the one with the smallest length ("minimum norm")
-  - measure the error on 500 fresh points, for p from 2 to 640
+  - measure the error on 300 fresh points, for p from 2 to 640
 
 WHAT WILL COUNT AS "REPRODUCED" was written down before the first run:
   A. training error reaches zero at p = n and stays there
@@ -24,7 +24,7 @@ WHAT WILL COUNT AS "REPRODUCED" was written down before the first run:
 import numpy as np
 import matplotlib.pyplot as plt
 
-N_INPUTS, NOISE, N_TEST, N_SEEDS = 5, 0.2, 500, 20
+N_INPUTS, NOISE, N_TEST, N_SEEDS = 5, 0.2, 300, 20
 
 
 def make_problem(seed, n_train, n_features, bandwidth):
@@ -136,9 +136,13 @@ print(f"   E. largest model clearly below best small: "
 print("\n6. Criterion E again, for three feature bandwidths (median of 20 seeds)")
 print("   bandwidth   best small model   largest model (p = 640)")
 for bandwidth in (0.3, 0.5, 0.7):
-    t = np.median([error_curve(seed, N, [10, 20, 30, 640], bandwidth)[1]
-                   for seed in range(N_SEEDS)], axis=0)
-    print(f"   {bandwidth:>9}   {t[:3].min():>16.3f}   {t[3]:>13.3f}")
+    if bandwidth == 0.5:                             # already computed above
+        best, largest = best_small, median[-1]
+    else:
+        t = np.median([error_curve(seed, N, [10, 20, 30, 640], bandwidth)[1]
+                       for seed in range(N_SEEDS)], axis=0)
+        best, largest = t[:3].min(), t[3]
+    print(f"   {bandwidth:>9}   {best:>16.3f}   {largest:>13.3f}")
 
 # --- 7. The figure the paper is known for ------------------------------------------
 plt.figure(figsize=(8, 4.5))

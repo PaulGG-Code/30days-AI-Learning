@@ -16,7 +16,7 @@ it uses one seed, and nothing is checked.
 import numpy as np
 
 # --- The lesson's problem, in compact form ------------------------------------------
-N_INPUTS, NOISE, N_TEST, P = 5, 0.2, 500, 40        # P = 40 features, fixed throughout
+N_INPUTS, NOISE, N_TEST, P = 5, 0.2, 300, 40        # P = 40 features, fixed throughout
 
 
 def make_problem(seed, n_train):
