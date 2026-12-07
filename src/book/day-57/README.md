@@ -46,11 +46,11 @@ Every version gets the same set of checks. Here is the whole result; the section
 ```text
                      loss at     grad    tiny   final  train    val   update/   dead
 planted bug            start    check   batch    loss    acc    acc    weight  units
-none (healthy)         1.097    4e-06   0.001   0.020   0.99   0.99     7e-03     0%
+none (healthy)         1.097    3e-06   0.001   0.020   0.99   0.99     7e-03     0%
 labels shuffled        1.098    8e-07   0.118   1.077   0.41   0.35     1e-02     6%
 no nonlinearity        1.105    3e-08   0.863   1.098   0.31   0.28     1e-01     0%
 gradient bug           1.097    1e+00   0.001     nan   0.33   0.33     8e-03   nan%
-lr too high            1.097    4e-06   9.927  10.461   0.33   0.33     5e+05    91%
+lr too high            1.097    3e-06   9.927   9.198   0.33   0.33     5e+05    91%
 inputs not scaled     16.524    1e-09   1.040   1.098   0.33   0.33     3e+03    86%
 too little data        1.088    3e-06   0.001   0.002   1.00   0.63     7e-03     3%
 ```
@@ -74,11 +74,11 @@ Lesson 35 introduced the **gradient check**: nudge one weight up and down by a t
             errors.append(abs(numeric - analytic) / (abs(numeric) + abs(analytic) + 1e-12))
 ```
 
-A correct backward pass gives tiny errors (ours are between 1e-09 and 4e-06; the kink of the ReLU at zero keeps them from being smaller). A wrong one gives errors near 1. Only one version fails, and the check also says where:
+A correct backward pass gives tiny errors (ours are between 1e-09 and 3e-06; the kink of the ReLU at zero keeps them from being smaller). A wrong one gives errors near 1. Only one version fails, and the check also says where:
 
 ```text
 The gradient check, layer by layer, for the version that failed it:
-   none (healthy)   W1 2e-08   W2 4e-06   W3 6e-10
+   none (healthy)   W1 2e-08   W2 3e-06   W3 6e-10
    gradient bug     W1 1e+00   W2 1e+00   W3 6e-10
 ```
 

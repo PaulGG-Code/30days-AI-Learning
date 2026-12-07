@@ -180,7 +180,7 @@ print(f"   The cache did {plain_count['positions'] / cached_count['positions']:.
       f" and compared {plain_count['scores'] / cached_count['scores']:.1f} times fewer pairs.")
 print("   The same count for longer generations (prompt 5), from the formulas:")
 for n in (20, 200, 2000):
-    lengths = np.arange(len(prompt), len(prompt) + n)             # sequence length at each step
+    lengths = np.arange(len(prompt), len(prompt) + n, dtype=np.int64)   # sequence length at each step
     without = int((lengths ** 2).sum()) * n_blocks
     with_cache = (len(prompt) ** 2 + int(lengths[1:].sum())) * n_blocks
     print(f"     {n:>5} new tokens: {without:>14,} pairs without, {with_cache:>10,} with"

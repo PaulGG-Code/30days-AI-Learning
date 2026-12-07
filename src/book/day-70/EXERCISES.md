@@ -186,19 +186,19 @@ for column, title in enumerate(titles, start=1):
 training loss
    step          1       50      100      149      151      155      200      300      400
    run A    3.3014   1.8610   1.0103   0.8183   0.8206   0.7992   0.6064   0.4813   0.3652
-   run B    3.3014   1.8610   1.0103   0.8183   0.8206   5.4377   5.3914   4.6285   5.3507
+   run B    3.3014   1.8610   1.0103   0.8183   0.8206   5.4377   7.9065   3.1903   5.9362
    run C    3.3014   3.1809   3.1168   3.1108   2.9338   3.0881   2.8923   2.9801   2.9056
 
 gradient norm (before clipping)
    step          1       50      100      149      151      155      200      300      400
    run A    0.5236   0.5688   0.6118   0.5303   0.6714   0.5957   0.6702   0.6405   0.4418
-   run B    0.5236   0.5688   0.6118   0.5303   0.6714   1.7275   2.2131   1.7735   1.9183
+   run B    0.5236   0.5688   0.6118   0.5303   0.6714   1.7275   2.7217   2.0493   2.4154
    run C    0.5236   0.5368   0.5695   0.4756   0.5910   0.4989   0.6014   0.5179   0.5033
 
 update-to-weight ratio
    step          1       50      100      149      151      155      200      300      400
    run A    0.0016   0.0145   0.0079   0.0057   0.0050   0.0058   0.0033   0.0013   0.0006
-   run B    0.0016   0.0145   0.0079   0.0057   0.6355   0.3039   0.1118   0.0968   0.0828
+   run B    0.0016   0.0145   0.0079   0.0057   0.6355   0.3039   0.1025   0.0949   0.0767
    run C    0.0000   0.0006   0.0005   0.0005   0.0005   0.0004   0.0004   0.0001   0.0001
 
 learning rate used
@@ -208,7 +208,7 @@ learning rate used
    run C    0.0000   0.0002   0.0002   0.0002   0.0002   0.0002   0.0001   0.0001   0.0000
 ```
 
-**Run B: the learning rate jumped, and the run diverged.** From step 151 the learning rate actually used is 1.0, more than a hundred times the scheduled value. The loss rises above 5 and stays between about 4.6 and 5.4: worse than uniform guessing, which would score `log(26) = 3.26`. That is divergence, not a spike. Now the order of events. At step 151 the training loss is still 0.8206, identical to run A, because the loss is computed before the update. The update-to-weight ratio at that same step is 0.64: one step changed the weights by nearly two thirds of their own length, where a healthy step changes them by half a percent. The ratio showed the fault one step before the loss could. The gradient norm reacts a few steps later still. In a real run the cause would be something like a schedule restarted at the wrong step after a resume (lesson 68), and the learning-rate column is the first place to look.
+**Run B: the learning rate jumped, and the run diverged.** From step 151 the learning rate actually used is 1.0, more than a hundred times the scheduled value. The loss jumps above 5 and then swings between about 3 and 8, around or above the `log(26) = 3.26` that uniform guessing would score. That is divergence, not a spike. (The exact values after the jump may differ on your machine: once a run has diverged, the smallest rounding difference is amplified.) Now the order of events. At step 151 the training loss is still 0.8206, identical to run A, because the loss is computed before the update. The update-to-weight ratio at that same step is 0.64: one step changed the weights by nearly two thirds of their own length, where a healthy step changes them by half a percent. The ratio showed the fault one step before the loss could. The gradient norm reacts a few steps later still. In a real run the cause would be something like a schedule restarted at the wrong step after a resume (lesson 68), and the learning-rate column is the first place to look.
 
 **Run C: the learning rate is fifty times too small, and the run is on a plateau.** Its loss falls from 3.30 to about 2.9 in 400 steps and looks smooth and calm. The gradient norm is ordinary, about 0.5, so the model is being told clearly where to go. The update-to-weight ratio says it is not going: it is never above 0.0006 in the table, where run A shows 0.0145. A plateau with normal gradients and a tiny update ratio is a model that is barely moving.
 

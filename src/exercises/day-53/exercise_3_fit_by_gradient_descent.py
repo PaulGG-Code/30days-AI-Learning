@@ -23,7 +23,7 @@ def nll(logits, observed):
     """Average negative log-likelihood = cross-entropy loss, in nats."""
     return -np.mean(np.log(softmax(logits)[observed]))
 
-freq = np.bincount(data, minlength=4) / len(data)
+freq = np.bincount(data.astype(int), minlength=4) / len(data)
 print(f"observed frequencies: {freq}")
 print(f"loss with all logits at zero: {nll(np.zeros(4), data):.4f}   (log(4) = {np.log(4):.4f})")
 

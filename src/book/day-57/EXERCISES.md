@@ -7,7 +7,7 @@ Three more faulty versions of the lesson's network were run through the lesson's
 ```text
                      loss at     grad    tiny   final  train    val   update/   dead
 version                start    check   batch    loss    acc    acc    weight  units
-none (healthy)         1.097    4e-06   0.001   0.020   0.99   0.99     7e-03     0%
+none (healthy)         1.097    3e-06   0.001   0.020   0.99   0.99     7e-03     0%
 version X              1.097    4e-06   0.945   1.058   0.33   0.33     1e-06     2%
 version Y              1.097    9e-01   1.040   3.646   0.34   0.32     1e+02    77%
 version Z              1.099    0e+00   1.040   1.100   0.33   0.33     0e+00   100%

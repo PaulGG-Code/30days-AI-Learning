@@ -30,7 +30,7 @@ What has happened, why did the shift test not catch it, and which test would hav
 
 Follow the rotations. The keys are "rotated" by position 0 for every token, which is no rotation. The queries are rotated by their positions and then, in the `scores` line, rotated back by the same amounts. A rotation followed by its reverse is nothing. So the scores are computed from unrotated queries and unrotated keys: this is attention with no position information at all, exactly lesson 63's layer with the position table removed.
 
-The shift test passed because a layer that ignores position entirely is unaffected by a shift of positions. The clue was in the number: a correct RoPE layer gives a change like `6.66e-16`, the rounding error of real rotations that cancel. Exactly `0.0e+00` suggests that nothing was computed differently at all.
+The shift test passed because a layer that ignores position entirely is unaffected by a shift of positions. The clue was in the number: a correct RoPE layer gives a change like `4.44e-16`, the rounding error of real rotations that cancel. Exactly `0.0e+00` suggests that nothing was computed differently at all.
 
 The permutation test would have caught it at once. Feed "the explorer followed the apprentice ." and "the apprentice followed the explorer ." and compare the output at the last position. A layer with working position information gives a clear difference; this one gives `0.0000`.
 
@@ -105,9 +105,9 @@ print(f"4. score(4, 1) from the table {scores[4, 1]:.6f}, from the one-line form
 Output:
 
 ```text
-1. largest difference from the lesson's rotate: 4.4e-16
+1. largest difference from the lesson's rotate: 0.0e+00
 2. shift every position by 1000: scores change by at most 3.9e-14
-3. diagonal (offset 0) scores equal the unrotated ones: largest difference 4.4e-16
+3. diagonal (offset 0) scores equal the unrotated ones: largest difference 2.2e-16
    off-diagonal scores differ from the unrotated ones by up to 3.570
 4. score(4, 1) from the table 0.333605, from the one-line formula 0.333605
 ```

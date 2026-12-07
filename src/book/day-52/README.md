@@ -88,10 +88,10 @@ It needs no derivation, so it is very hard to get wrong. It has three pitfalls.
    1e-01           1.1e-03         1.9e-05
    1e-03           1.0e-05         1.9e-09
    1e-05           1.0e-07         7.6e-12
-   1e-07           3.5e-09         9.6e-10
-   1e-09           3.9e-07         1.7e-07
-   1e-11           3.4e-05         1.2e-05
-   1e-13           2.6e-03         3.7e-04
+   1e-07           1.3e-09         9.6e-10
+   1e-09           1.7e-07         6.1e-08
+   1e-11           1.2e-05         1.2e-05
+   1e-13           3.7e-04         3.7e-04
 ```
 
 Two effects pull in opposite directions. With a large step the estimate is a slope across a curve, not at a point; the central difference suffers much less from this, which is why it is the one to use. With a tiny step, `f(w + h)` and `f(w - h)` agree in nearly all their digits, the subtraction leaves only rounding noise, and dividing by a tiny `h` magnifies it. The best step sits in between, around `1e-5` for 64-bit numbers. In 32-bit floating point, which carries about seven significant digits, the rounding problem arrives far sooner, so always run this kind of check in 64-bit.
@@ -188,10 +188,10 @@ All three rules, checked against nudging:
 
 ```text
 6. Backpropagation's rules against the numerical gradient (largest difference in each array)
-   rule 1  dz2 = (probs - Y) / N          2.0e-11
-   rule 2  dW2 = a1.T @ dz2               2.9e-11   equals the sum of 6 outer products: True
+   rule 1  dz2 = (probs - Y) / N          1.4e-11
+   rule 2  dW2 = a1.T @ dz2               1.9e-11   equals the sum of 6 outer products: True
            dW2[1, 2] = sum over examples of a1[n, 1] * dz2[n, 2] = +0.007989   dW2[1, 2] = +0.007989
-   rule 3  dz1 = da1 * (z1 > 0), then dW1 2.8e-11   (73% of hidden units were active)
+   rule 3  dz1 = da1 * (z1 > 0), then dW1 2.0e-11   (73% of hidden units were active)
 ```
 
 ## The gradient check: the practitioner's test
@@ -207,10 +207,10 @@ The example runs the check twice: on the correct backward pass, and on one with 
 
 ```text
 7. Gradient check: relative error per array   correct backward   ReLU mask forgotten
-   W1                                              2.2e-11              2.6e-01
+   W1                                              1.6e-11              2.6e-01
    b1                                              2.1e-11              1.7e-01
-   W2                                              3.5e-11              3.5e-11
-   b2                                              1.8e-11              1.8e-11
+   W2                                              2.3e-11              2.3e-11
+   b2                                              2.7e-11              2.7e-11
    training from loss 1.5496:  after 10 steps   correct 0.4582   buggy 0.5639
                                  after 300 steps  correct 0.0031   buggy 0.0032
 ```

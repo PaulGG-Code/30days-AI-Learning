@@ -173,7 +173,7 @@ print(f"all 64 numbers: {full:.1%}.  Smallest k within one point of that: {enoug
 ```text
 numbers kept   first k pixels   top k SVD directions   rebuild error (SVD)
            2            14.1%                  40.2%                 0.845
-           4            22.7%                  78.3%                 0.716
+           4            21.9%                  78.3%                 0.716
            8            35.2%                  96.2%                 0.571
           16            61.4%                  98.2%                 0.388
           32            89.7%                  99.0%                 0.182

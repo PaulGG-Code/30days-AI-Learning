@@ -116,7 +116,7 @@ print(f"cache holds keys {cache['K'].shape} and values {cache['V'].shape}:"
 Output:
 
 ```text
-largest difference between naive and cached outputs: 6.7e-16
+largest difference between naive and cached outputs: 0.0e+00
 query-key pairs compared: naive 22,140, cached 820 (27.0 times fewer)
 cache holds keys (40, 16) and values (40, 16): 1,280 numbers
 ```
@@ -209,7 +209,7 @@ print(f"first position where the window changes the output: {int(np.flatnonzero(
 Output:
 
 ```text
-largest difference from windowed attention over the whole sequence: 8.9e-16
+largest difference from windowed attention over the whole sequence: 4.4e-16
 cache length after tokens 1, 5, 8, 50, 200: [1, 5, 8, 8, 8]
 numbers held at the end: 256 (an unbounded cache would hold 6,400)
 query-key pairs compared for 200 tokens: 1,572 (an unbounded cache: 20,100)

@@ -149,10 +149,10 @@ print(f"mask (a1 >= 0) lets through {(cache[2] >= 0).mean():.0%} of entries; (z1
 loss = 1.549601
 
 relative error   as given    fixed
-   W1            2.6e-01   2.2e-11   pass
+   W1            2.6e-01   1.6e-11   pass
    b1            1.7e-01   2.1e-11   pass
-   W2            3.5e-11   3.5e-11   pass
-   b2            7.1e-01   1.8e-11   pass
+   W2            2.3e-11   2.3e-11   pass
+   b2            7.1e-01   2.7e-11   pass
 
 b2: the colleague's gradient is the right one divided by 6.00
 mask (a1 >= 0) lets through 100% of entries; (z1 > 0) lets through 73%
@@ -246,9 +246,9 @@ for lam in (0.0, 0.01):
 
 ```text
 gradient check with lam = 0.1 (below 1e-7 is a pass):
-   W1: 3.4e-11   pass
-   b1: 4.1e-11   pass
-   W2: 5.3e-11   pass
+   W1: 3.1e-11   pass
+   b1: 3.3e-11   pass
+   W2: 4.7e-11   pass
    b2: 3.6e-11   pass
 
 500 steps of gradient descent:

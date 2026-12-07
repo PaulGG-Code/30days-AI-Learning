@@ -192,11 +192,11 @@ print("The runs match." if difference < 1e-10 else "The runs do NOT match yet.")
 ```text
 one batch of 64 per step       : validation loss 1.1433
 four accumulated batches of 16 : validation loss 1.1433
-largest difference between the two sets of weights: 4.4e-16
+largest difference between the two sets of weights: 7.8e-16
 The runs match.
 ```
 
-The three fixes: divide each micro-batch gradient by the number of micro-batches; clip once, after accumulating, instead of clipping each micro-batch; and give the schedule the number of updates, not the number of micro-batches. The remaining difference of `4.4e-16` is rounding: the same numbers were added in a different order.
+The three fixes: divide each micro-batch gradient by the number of micro-batches; clip once, after accumulating, instead of clipping each micro-batch; and give the schedule the number of updates, not the number of micro-batches. The remaining difference of `7.8e-16` is rounding: the same numbers were added in a different order.
 
 Now the uncomfortable part. The broken loop finished with a validation loss of 1.1586 against 1.1433 for the correct one. A difference of one percent in a loss would not make anyone suspicious, although the learning-rate schedule was running four times too fast and the gradient was four times too large. Adam hides the second fault almost completely, because it divides each step by the typical size of the gradient. Bugs of this kind do not announce themselves in the curve. The way to find them is the way this exercise is built: compare against a run that is known to be right and demand that the weights agree.
 
@@ -350,7 +350,7 @@ for i, batch in enumerate(BATCHES):
 ```text
 Final validation loss (lower is better)
 learning rate            0.006   0.012   0.024   0.048   0.096   0.192   0.384
-batch 16   x 400  steps   1.147   0.763   0.534   0.446   0.445   0.523   0.782
+batch 16   x 400  steps   1.147   0.763   0.534   0.446   0.445   0.523   0.854
 batch 64   x 100  steps   1.760   1.253   0.821   0.540   0.412   0.383   0.410
 batch 256  x 25   steps   2.455   2.037   1.573   1.082   0.737   0.620   0.606
 

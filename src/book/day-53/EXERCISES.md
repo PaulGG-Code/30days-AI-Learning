@@ -65,13 +65,13 @@ def nll(logits, observed):
     """Average negative log-likelihood = cross-entropy loss, in nats."""
     return -np.mean(np.log(softmax(logits)[observed]))
 
-freq = np.bincount(data, minlength=4) / len(data)
+freq = np.bincount(data.astype(int), minlength=4) / len(data)
 print(f"observed frequencies: {freq}")
 print(f"loss with all logits at zero: {nll(np.zeros(4), data):.4f}   (log(4) = {np.log(4):.4f})")
 
 # TODO 1: gradient descent on the logits
 def fit(observed, steps, learning_rate=1.0):
-    target = np.bincount(observed, minlength=4) / len(observed)
+    target = np.bincount(observed.astype(int), minlength=4) / len(observed)
     logits = np.zeros(4)
     for _ in range(steps):
         probs = softmax(logits)
@@ -85,7 +85,7 @@ print(f"matches the observed frequencies to three decimals: {np.allclose(softmax
 
 # TODO 3: a sample too small to contain every token
 tiny = np.array([0, 0, 1, 0, 2, 0])
-print(f"\nsix tokens, 'river' never seen: frequencies {(np.bincount(tiny, minlength=4) / 6).round(3)}")
+print(f"\nsix tokens, 'river' never seen: frequencies {(np.bincount(tiny.astype(int), minlength=4) / 6).round(3)}")
 for steps in (100, 10_000, 100_000):
     p_river = softmax(fit(tiny, steps))[3]
     print(f"   {steps:>7,} steps: P(river) = {p_river:.6f}   loss if the next token is 'river': {-np.log(p_river):.2f}")

@@ -26,7 +26,7 @@ print(f"   Bernoulli(0.8), 50 draws: {''.join('1' if a else '0' for a in answers
 tokens = np.array(["the", "a", "map", "river"])
 token_probs = np.array([0.5, 0.25, 0.15, 0.10])    # a categorical distribution: must sum to 1
 draws = rng.choice(4, size=10_000, p=token_probs)
-print(f"   categorical {token_probs}, 10,000 draws: frequencies {np.bincount(draws) / 10_000}")
+print(f"   categorical {token_probs}, 10,000 draws: frequencies {np.bincount(draws.astype(int)) / 10_000}")
 
 heights = rng.normal(loc=170.0, scale=10.0, size=10_000)       # Gaussian: mean 170, standard deviation 10
 print(f"   Gaussian(170, 10), 10,000 draws: within 1 standard deviation {np.mean(np.abs(heights - 170) < 10):.1%},"
@@ -100,7 +100,7 @@ gap = line_nll - sse / 2
 print(f"         NLL - SSE / 2 is the same for every slope: from {gap.min():.4f} to {gap.max():.4f}")
 
 sample_tokens = draws[:200]
-freq = np.bincount(sample_tokens, minlength=4) / 200
+freq = np.bincount(sample_tokens.astype(int), minlength=4) / 200
 def cross_entropy(q):
     """Average of -log q[token] over the 200 observed tokens."""
     return -np.mean(np.log(q[sample_tokens]))

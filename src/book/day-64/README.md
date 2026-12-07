@@ -126,7 +126,7 @@ With the offset held at 2, the score agrees to nine decimal places whether the p
 5. Shift test: move sentence A from positions 0-5 to positions 100-105.
    largest change anywhere in the attention layer's output:
      positions: sinusoidal  1.93e+00
-     positions: rotary      6.66e-16
+     positions: rotary      4.44e-16
 ```
 
 With sinusoidal vectors added at the input, the output changes a great deal: the same sentence looks different in a different place. With RoPE the change is a rounding error. This **shift test** is the first thing to run on any RoPE implementation.
