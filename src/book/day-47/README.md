@@ -57,24 +57,24 @@ impurity = forest.feature_importances_
 
 # Permutation importance: shuffle one column of the TEST data, so that feature
 # no longer carries information, and measure how much the score drops.
-perm = permutation_importance(forest, X_test, y_test, n_repeats=10, random_state=0)
+perm = permutation_importance(forest, X_test, y_test, n_repeats=5, random_state=0)
 ```
 
 ```text
 2. Random forest: train R^2 = 0.92, test R^2 = 0.32
    feature   impurity-based   permutation (drop in test R^2, +/- spread)
-   bmi             0.300          0.174 +/- 0.024
-   s5              0.293          0.212 +/- 0.070
-   bp              0.093          0.040 +/- 0.014
-   s3              0.059         -0.017 +/- 0.013
-   s6              0.053         -0.004 +/- 0.009
-   noise           0.050          0.001 +/- 0.012
-   age             0.042          0.012 +/- 0.012
+   bmi             0.300          0.181 +/- 0.023
+   s5              0.293          0.210 +/- 0.094
+   bp              0.093          0.037 +/- 0.017
+   s3              0.059         -0.008 +/- 0.009
+   s6              0.053         -0.001 +/- 0.008
+   noise           0.050         -0.001 +/- 0.007
+   age             0.042          0.014 +/- 0.015
 ```
 
 Both agree on the leaders. Look at `noise`, though. Impurity ranks our random numbers sixth of eleven, above age and sex. The forest's deep trees used the noise column to memorise individual training patients (train R^2 of 0.92 against 0.32 on the test set is the overfitting gap from Day 5), and impurity counts that memorising as importance. Permutation on the test set is not fooled: shuffling noise changes nothing.
 
-Three reading notes. The `+/-` is the spread over ten shuffles; a value smaller than its spread is indistinguishable from zero. A slightly negative value means a shuffle happened to help, which is chance. And permutation importance works for any model, since it needs only predictions and a score.
+Three reading notes. The `+/-` is the spread over five shuffles; a value smaller than its spread is indistinguishable from zero. A slightly negative value means a shuffle happened to help, which is chance. And permutation importance works for any model, since it needs only predictions and a score.
 
 ## Partial dependence: the shape of an effect
 

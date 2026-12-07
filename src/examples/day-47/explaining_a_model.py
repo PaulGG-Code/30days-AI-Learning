@@ -70,7 +70,7 @@ impurity = forest.feature_importances_
 
 # Permutation importance: shuffle one column of the TEST data, so that feature
 # no longer carries information, and measure how much the score drops.
-perm = permutation_importance(forest, X_test, y_test, n_repeats=10, random_state=0)
+perm = permutation_importance(forest, X_test, y_test, n_repeats=5, random_state=0)
 
 print("   feature   impurity-based   permutation (drop in test R^2, +/- spread)")
 for i in np.argsort(-impurity):
