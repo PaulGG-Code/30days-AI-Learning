@@ -158,13 +158,13 @@ runs = [
     ("16-bit everywhere", np.float16, np.float16, 1.0),
     ("16-bit compute, 32-bit master weights", np.float32, np.float16, 1.0),
     ("16-bit compute, 32-bit master, loss x 1024", np.float32, np.float16, 1024.0),
-    ("16-bit compute, 32-bit master, loss x 2**22", np.float32, np.float16, 2.0 ** 22),
+    ("16-bit compute, 32-bit master, loss x 2**24", np.float32, np.float16, 2.0 ** 24),
 ]
 with np.errstate(over="ignore", invalid="ignore"):          # the last run overflows on purpose
     for label, weight_dtype, compute_dtype, scale in runs:
         print(f"   {label:<46}{train(weight_dtype, compute_dtype, scale):.1e}")
-signal = np.float32(2 * 1e-4 / N)                # the backward signal for an error of 0.0001
-print(f"   why scaling helps: an error of 0.0001 sends back {float(signal):.1e}. The smallest "
+signal = np.float32(2 * 5e-5 / N)                # the backward signal for an error of 0.00005
+print(f"   why scaling helps: an error of 0.00005 sends back {float(signal):.1e}. The smallest "
       f"positive float16 is {float(np.float16(6e-8)):.1e},")
 print(f"   so float16 stores it as {float(np.float16(signal)):.1e}. Multiplied by 1024 first, "
       f"it is stored as {float(np.float16(signal * 1024)):.3e} (exact: {float(signal) * 1024:.3e}).")
