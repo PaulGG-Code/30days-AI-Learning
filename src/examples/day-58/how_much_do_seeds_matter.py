@@ -1,7 +1,7 @@
 """
 Lesson 58, part 1: how much does a random seed matter?
 
-One small network (64 inputs -> 32 hidden units -> 10 digits), trained for 200
+One small network (64 inputs -> 32 hidden units -> 10 digits), trained for 100
 steps on 800 of the 8x8 digits. We train it again and again, changing nothing
 but the random seed, to see how far apart identical experiments land. Then we
 use that spread to judge two claimed improvements, to work out how many seeds
@@ -18,8 +18,8 @@ X_train, y_train = X_all[:800], y_all[:800]
 X_val, y_val = X_all[800:1300], y_all[800:1300]
 X_test, y_test = X_all[1300:], y_all[1300:]
 
-BASELINE = dict(hidden=32, learning_rate=0.05, momentum=0.9, weight_decay=1e-4,
-                scale_inputs=True, steps=200)
+BASELINE = dict(hidden=32, learning_rate=0.1, momentum=0.9, weight_decay=1e-4,
+                scale_inputs=True, steps=100)
 
 
 def run(config, seed):
@@ -94,11 +94,11 @@ def compare(name, config):
           f"({abs(difference) / error:.1f} standard errors)")
 
 
-print("\n3. A claimed improvement: widen the hidden layer from 32 to 40 units")
-compare("hidden 40", dict(hidden=40))
+print("\n3. A claimed improvement: raise the learning rate from 0.1 to 0.2")
+compare("lr 0.2", dict(learning_rate=0.2))
 
-print("\n4. Another claimed improvement: train for 400 steps instead of 200")
-compare("400 steps", dict(steps=400))
+print("\n4. Another claimed improvement: widen the hidden layer from 32 to 48 units")
+compare("hidden 48", dict(hidden=48))
 
 print("\n5. How many seeds? Smallest difference you can trust (2 standard errors),")
 print(f"   if each side's runs spread by {100 * spread:.2f} points:")

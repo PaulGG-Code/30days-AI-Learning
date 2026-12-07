@@ -175,6 +175,6 @@ for name, draft in drafts.items():
         tokens = len(context) - len(prompt)
         cost = passes * (1 + gamma * DRAFT_COST) / tokens          # units per token; plain = 1.0
         print(f"   {name:<15}  {gamma:5d}   {accepted / checked:7.1%}   {tokens / passes:22.2f}   "
-              f"{cost:10.2f}x  {'(slower!)' if cost > 1 else ''}")
+              f"{cost:10.2f}x{'  (slower!)' if cost > 1 else ''}")
 print("   'accepted' = share of the checked draft tokens that were kept.")
 print("   A good draft with a long lookahead wins; a poor draft wastes its own time AND the target's.")

@@ -19,8 +19,8 @@ X_train, y_train = X_all[:800], y_all[:800]
 X_val, y_val = X_all[800:1300], y_all[800:1300]
 X_test, y_test = X_all[1300:], y_all[1300:]
 
-BASELINE = dict(hidden=32, learning_rate=0.05, momentum=0.9, weight_decay=1e-4,
-                scale_inputs=True, steps=200)
+BASELINE = dict(hidden=32, learning_rate=0.1, momentum=0.9, weight_decay=1e-4,
+                scale_inputs=True, steps=100)
 
 
 def run(config, seed):
@@ -76,7 +76,7 @@ ABLATIONS = {"full recipe": {},
              "no input scaling": dict(scale_inputs=False),
              "no weight decay": dict(weight_decay=0.0),
              "8 hidden units, not 32": dict(hidden=8),
-             "100 steps, not 200": dict(steps=100)}
+             "50 steps, not 100": dict(steps=50)}
 for name, change in ABLATIONS.items():
     for seed in range(5):
         record("ablation", name, change, seed)
