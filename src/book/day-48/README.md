@@ -88,7 +88,7 @@ Mean absolute error in loaves (lower is better):
   seasonal naive (7 days ago)   12.6    14.4    11.0    13.1    12.7      12.7
   moving average (past week)    27.7    29.3    28.9    26.8    27.8      28.1
   linear regression on lags     9.3     7.6     7.4     6.9     6.9       7.6
-  random forest on lags         11.9    16.3    10.4    11.7    13.0      12.6
+  random forest on lags         11.8    16.3    10.4    11.6    13.0      12.6
 ```
 
 Three things to read from this table. First, two of the baselines are poor because they ignore the weekday; seasonal naive, at 12.7 loaves, is the one to beat. Second, the linear model beats it clearly, at 7.6. Third, the random forest, the more flexible model, only matches the baseline. One reason is specific to trees: a forest predicts by averaging target values it saw in training, so it can never forecast a number higher than any it has seen. On a rising series that is a handicap. A common remedy is to have the model predict the change since last week instead of the level.

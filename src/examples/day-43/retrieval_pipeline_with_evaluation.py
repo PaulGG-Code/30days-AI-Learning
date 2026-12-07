@@ -83,7 +83,7 @@ print(f"\n2. INDEX: {index.shape[0]} passages x {index.shape[1]} vocabulary word
 def retrieve(question, k=3):
     """Return the k best (passage id, score) pairs for the question."""
     scores = cosine_similarity(vectorizer.transform([question]), index)[0]
-    order = np.argsort(-scores)[:k]            # highest score first
+    order = np.argsort(-scores, kind="stable")[:k]   # highest score first; ties keep passage order
     return [(ids[i], float(scores[i])) for i in order]
 
 

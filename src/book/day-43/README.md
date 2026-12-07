@@ -94,7 +94,7 @@ The index is a table of 20 rows and 216 columns, mostly zeros. Retrieval compare
 def retrieve(question, k=3):
     """Return the k best (passage id, score) pairs for the question."""
     scores = cosine_similarity(vectorizer.transform([question]), index)[0]
-    order = np.argsort(-scores)[:k]            # highest score first
+    order = np.argsort(-scores, kind="stable")[:k]   # highest score first; ties keep passage order
     return [(ids[i], float(scores[i])) for i in order]
 ```
 
@@ -102,7 +102,7 @@ def retrieve(question, k=3):
   Q: What time is the turnaround on summit day?
      0.67  P07  The turnaround time on summit day is 13:00. Whoever has no...
      0.10  P10  The solar charging station runs from 10:00 to 16:00. Each ...
-     0.00  P03  Water from Lake Orrin must be boiled for three minutes or ...
+     0.00  P01  Base camp sits at 2,400 metres beside Lake Orrin. Every te...
 
   Q: Can a helicopter fly up to camp two?
      0.34  P18  A helicopter can land only at base camp, in daylight, with...

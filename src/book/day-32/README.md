@@ -177,11 +177,11 @@ test_wrong = [int((pred != y_test).sum()) for pred in boosted.staged_predict(X_t
              10                  9             14
              25                  6             12
              50                  2             12
-            100                  0              9
-   Final test accuracy: 0.947
+            100                  0             10
+   Final test accuracy: 0.942
 ```
 
-After one small correction the model still calls every tumour benign, so it is wrong on all 148 malignant training tumours. Four trees later it is wrong on 11. By 100 trees it makes no training mistakes at all, and 9 on the test set.
+After one small correction the model still calls every tumour benign, so it is wrong on all 148 malignant training tumours. Four trees later it is wrong on 11. By 100 trees it makes no training mistakes at all, and 10 on the test set.
 
 Unlike a forest, boosting can overfit if you keep adding trees, because each one tries harder to fix the last few training errors, some of which are noise. The number of trees and the learning rate work together: a smaller learning rate needs more trees and usually generalises a little better. Watch a validation score as trees are added and stop when it stops improving. scikit-learn also offers `HistGradientBoostingClassifier`, a faster version of the same idea for larger tables.
 

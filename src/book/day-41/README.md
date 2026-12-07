@@ -157,7 +157,7 @@ def next_token_probs(logits, temperature=1.0, top_k=None, top_p=None):
                          nonsense pairs in a long run: 0.1%
    temperature 2.0       the found explorer . the bridge followed crossed the old bridge . explorer crossed crossed . the
                          nonsense pairs in a long run: 35.6%
-   top-k 3               the river . the explorer followed the river and followed the river . the river . the
+   top-k 3               the river . the explorer followed the river and found the river . the river . the
                          nonsense pairs in a long run: 0.9%
    top-p 0.9             the old bridge . the river . the explorer found the old bridge . the old bridge
                          nonsense pairs in a long run: 0.5%
