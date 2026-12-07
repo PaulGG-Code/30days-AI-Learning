@@ -2,7 +2,7 @@
 Lesson 71 Example 2 (heavy): Instruction tuning the small GPT of lesson 41 with PyTorch
 
 NOT runnable in the browser: it needs PyTorch. Copy it into Google Colab (or run it
-on your own computer with `pip install torch`). About two minutes on a CPU.
+on your own computer with `pip install torch`). A few minutes on a CPU.
 
 The same two stages as the numpy example, with a real (small) transformer:
   1. pretrain a character-level GPT on narrative text about a small world;

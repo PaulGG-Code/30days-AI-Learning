@@ -11,7 +11,7 @@ the parts a published vision transformer has, at toy size, on the same 8x8 digit
   - a final normalisation, and a linear classifier that reads the [class] token
 
 It then trains the same network without its position embeddings, and a small
-convolutional network (lesson 37) for comparison. Runs on a CPU in about a minute.
+convolutional network (lesson 37) for comparison. Runs on a CPU in a minute or two.
 Copy it into Colab or run it locally:  python tiny_vit_pytorch.py
 """
 import torch
@@ -90,7 +90,7 @@ class SmallCNN(nn.Module):
         return self.head(x.flatten(1))
 
 
-def train_and_test(model, epochs=60, seed=0):
+def train_and_test(model, epochs=30, seed=0):
     torch.manual_seed(seed)
     optimiser = torch.optim.AdamW(model.parameters(), lr=2e-3, weight_decay=0.05)
     steps_per_epoch = len(train_idx) // 64

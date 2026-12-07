@@ -42,11 +42,11 @@ def narrative_sentence():
     ][rng.integers(6)]
 
 
-narrative = " ".join(narrative_sentence() for _ in range(700)).split()
+narrative = " ".join(narrative_sentence() for _ in range(2000)).split()
 
 # --- The chat format: role markers and an end-of-turn token (special tokens) ----------
 SPECIAL = ["<|pad|>", "<|system|>", "<|user|>", "<|assistant|>", "<|end|>"]
-vocab = SPECIAL + sorted(set(narrative) | {"yes", "no"})
+vocab = SPECIAL + sorted(set(narrative) | {"answer", "briefly"})
 word_to_id = {w: i for i, w in enumerate(vocab)}
 PAD, END = word_to_id["<|pad|>"], word_to_id["<|end|>"]
 
@@ -148,12 +148,12 @@ ids = [word_to_id[w] for w in narrative]
 split = int(0.9 * len(ids))
 Xn, Yn, Mn = windows(ids[:split])
 Xv, Yv, Mv = windows(ids[split:])
-base = train(new_model(), Xn, Yn, Mn, steps=2500, learning_rate=0.5)
+base = train(new_model(), Xn, Yn, Mn, steps=1500, learning_rate=0.5)
 print(f"Narrative: {len(ids)} words, vocabulary {V} (5 of them special tokens)")
 print(f"Base model, loss on held-out narrative: {loss(base, Xv, Yv, Mv):.3f}"
       f"   (uniform guess: {np.log(V):.3f})")
 
-question = "what is the mill near ?"
+question = "what is the cave near ?"
 print(f"\nBase model, given the plain text '{question}', continues:")
 print("   ", generate(base, [word_to_id[w] for w in question.split()]))
 
@@ -162,6 +162,10 @@ example_ids, example_flags = chat_template(train_dialogues[0])
 print("\nOne training dialogue after the chat template (^ = counted in the loss):")
 print("   ", " ".join(vocab[i] for i in example_ids))
 print("   ", " ".join(("^" if f else " ") * len(vocab[i]) for i, f in zip(example_ids, example_flags)))
+
+with_system = [{"role": "system", "content": "answer briefly ."}] + train_dialogues[0]
+print("With a system prompt, the template simply puts one more turn at the front:")
+print("   ", " ".join(vocab[i] for i in chat_template(with_system)[0][:9]), "...")
 
 parts = [windows(*chat_template(d), pad=True) for d in train_dialogues]
 Xf, Yf, Mf = (np.concatenate([p[k] for p in parts]) for k in range(3))

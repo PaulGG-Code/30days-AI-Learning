@@ -138,7 +138,7 @@ def shuffle_each_image(x, rng):
     return np.stack([row[rng.permutation(N)] for row in x])
 
 
-def train(x_train, x_test, use_pos=True, steps=600, lr=0.02, seed=0):
+def train(x_train, x_test, use_pos=True, steps=400, lr=0.03, seed=0):
     rng = np.random.default_rng(seed)
     p = init_params(rng)
     m = {k: np.zeros_like(v) for k, v in p.items()}      # Adam (lesson 36)
