@@ -155,7 +155,7 @@ By distance of the flag from the north-east corner:
 Average over all 25 flag cells: 34%   (training condition alone: 100%)
 ```
 
-The score reported in training was the single top-right entry. Averaged over everywhere the flag could be, the agent succeeds about a third of the time, and success falls steadily with distance from the corner it was trained on, reaching zero in the opposite corner. The successes that remain are not the agent following its compass: they are starting cells whose walk towards the north-east happens to pass over the flag, which is why nearby flags do better. An evaluation that varies the thing held fixed in training costs a few lines here and is the only thing in this file that tells the truth about the agent. In a real system the hard part is knowing which thing was held fixed.
+The score reported in training was the single top-right entry. Averaged over everywhere the flag could be, the agent succeeds about a third of the time, and success falls steadily with distance from the corner it was trained on, reaching zero in the opposite corner. The successes that remain are mostly not the agent following its compass. They are starting cells whose walk towards the north-east happens to pass over the flag, or cells where a compass reading met in training still applies, which is why nearby flags do better. An evaluation that varies the thing held fixed in training costs a few lines here and is the only thing in this file that tells the truth about the agent. In a real system the hard part is knowing which thing was held fixed.
 
 </details>
 

@@ -127,7 +127,7 @@ None of these is a solution. Together they are current good practice.
 *   **Checks that do not share the model's blind spots.** A held-out check that training never optimised (lesson 76). A different grader, a program, a person. Counting the litter in the bin.
 *   **Training data in which the goals come apart.** Move the flag. Include cases where the agreeable answer is the wrong one.
 *   **Evaluations that look for the failure.** Test where proxy and intent separate. Red-team for it (lesson 92). For sycophancy: ask the same question with and without a stated opinion and count how often the answer changes.
-*   **Oversight, and the ability to correct or stop.** Limited permissions and human approval for consequential actions (lesson 45), monitoring, and a way to roll back (lesson 94). These limit the cost of a misalignment nobody detected. Training a model to support such correction, and not to work around it, is part of the character and refusal training of lessons 73 and 74.
+*   **Oversight, and the ability to correct or stop.** Limited permissions and human approval for consequential actions (lesson 45), monitoring, and a way to roll back (lesson 94). These limit the cost of a misalignment nobody detected. Training a model to support such correction, and not to work around it, is part of the character work of lesson 74.
 *   **Interpretability as a possible check.** The probes and interventions of lessons 87 to 90 offer, in principle, a way to ask what a model represents and uses without relying on its behaviour alone. Today this is a research tool with partial coverage, not a certificate.
 
 ## What is unsolved

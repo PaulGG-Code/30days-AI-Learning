@@ -85,7 +85,8 @@ print("\n20 mel bands. Centre frequencies (Hz):", np.round(centres).astype(int))
 
 def log_mel(wave):
     """The usual input of a speech model: (frames, 20) log energies in mel bands."""
-    return np.log(spectrogram(wave) @ MEL.T + 1e-3)
+    energies = np.log(spectrogram(wave) @ MEL.T + 1e-3)
+    return energies - energies.mean(axis=1, keepdims=True)      # remove each frame's overall loudness
 
 
 # --- 5. A toy language: five letters, six words -----------------------------------------------
@@ -121,13 +122,13 @@ def collapse(symbols):
     return "".join(s for s in merged if s != "-")
 
 
-# Training material: 40 utterances of each word, with a little noise.
+# Training material: 40 utterances of each word, with some noise.
 rng = np.random.default_rng(0)
 word_vectors = {w: [] for w in WORDS}
 frame_vectors = {s: [] for s in SYMBOLS}
 for word in WORDS:
     for _ in range(40):
-        wave, frame_symbols = speak(word, rng, noise=0.1)
+        wave, frame_symbols = speak(word, rng, noise=0.3)
         features = log_mel(wave)
         word_vectors[word].append(fixed_length(features))
         for symbol in SYMBOLS:
@@ -150,15 +151,15 @@ def recognise_frames(wave):
     return collapse(labels), "".join(labels)
 
 
-wave, _ = speak("eeo", np.random.default_rng(1), noise=0.1)
-decoded, per_frame = recognise_frames(wave)
-print(f"\nOne utterance of 'eeo': {len(wave)} samples -> {len(per_frame)} frames")
+example, _ = speak("eeo", np.random.default_rng(1), noise=0.3)
+decoded, per_frame = recognise_frames(example)
+print(f"\nOne utterance of 'eeo': {len(example)} samples -> {len(per_frame)} frames")
 print(f"   frame labels: {per_frame}")
-print(f"   merge repeats, drop blanks: '{decoded}'      whole-word template says: '{recognise_whole(wave)}'")
+print(f"   merge repeats, drop blanks: '{decoded}'      whole-word template says: '{recognise_whole(example)}'")
 
 print("\nAccuracy on 240 new utterances per noise level (tone amplitude is 0.6 to 1.0):")
 print("   noise    whole-word templates    frame labels + collapse")
-levels, scores = (0.1, 0.3, 0.6, 1.0, 1.5), []
+levels, scores = (0.1, 0.3, 0.6, 1.0, 2.0, 3.0), []
 for noise in levels:
     test_rng = np.random.default_rng(100)
     hits = np.zeros(2)
@@ -168,11 +169,19 @@ for noise in levels:
     scores.append(hits / 240)
     print(f"   {noise:>4.1f} {scores[-1][0]:>18.3f} {scores[-1][1]:>24.3f}")
 
+# Words that were never in the training material. Templates exist only for the six known words.
+new_words, test_rng, hits = ["uoa", "iea", "oou", "aeu"], np.random.default_rng(200), np.zeros(2)
+for word in new_words * 30:
+    wave_new, _ = speak(word, test_rng, noise=0.3)
+    hits += [recognise_whole(wave_new) == word, recognise_frames(wave_new)[0] == word]
+print(f"Four words never heard in training (noise 0.3): whole-word templates {hits[0] / 120:.3f},"
+      f" frame labels + collapse {hits[1] / 120:.3f}")
+
 # --- Figures ------------------------------------------------------------------------------
 fig, axes = plt.subplots(1, 2, figsize=(11, 3.8))
 axes[0].imshow(np.log(chirp_spec.T + 1e-3), origin="lower", aspect="auto", extent=[0, 1, 0, RATE / 2])
 axes[0].set(title="spectrogram of the glide", xlabel="time (s)", ylabel="frequency (Hz)")
-axes[1].imshow(log_mel(wave).T, origin="lower", aspect="auto")
+axes[1].imshow(log_mel(example).T, origin="lower", aspect="auto")
 axes[1].set(title="log-mel spectrogram of 'eeo'", xlabel="frame", ylabel="mel band")
 plt.tight_layout()
 plt.show()
