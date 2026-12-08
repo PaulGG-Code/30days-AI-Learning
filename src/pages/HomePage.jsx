@@ -38,6 +38,10 @@ const questions = [
     a: 'In part one, each lesson is a 5 to 12 minute read, and the four exercises that follow take another 20 to 40 minutes if you do them all. The lessons after day 30 are longer and go deeper; give each one an evening.',
   },
   {
+    q: 'Will I be able to build a model like the large assistants?',
+    a: 'You will understand every stage of how one is built, and you will have built a small working version of each: a tokeniser, a transformer, a training run, instruction tuning, evaluation and serving. What no course can give you is the computing power, data and people a frontier model takes. Lesson 97 works out that gap honestly, and what one person can still do.',
+  },
+  {
     q: 'What do I need to install?',
     a: 'Nothing to start. Most examples run right here in the browser. The ones that use TensorFlow, PyTorch or Hugging Face libraries need a free Google Colab notebook, and the page tells you when.',
   },
@@ -105,7 +109,7 @@ export default function HomePage() {
       scroll: 1.8,
       kicker: 'Weeks 4 and 5, days 22 to 30',
       title: 'Agents, ethics, and a model of your own',
-      body: 'Multi-agent systems and responsible AI, then a model you build and deploy yourself. Past the summit, the later parts go on to building neural networks and language models from scratch.',
+      body: 'Multi-agent systems and responsible AI, then a model you build and deploy yourself. Past the summit, the later parts go on to building neural networks and language models from scratch, and end with an assistant you train, test and serve yourself.',
       actions: (
         <Link to={dayPath(next ?? 1)} className="btn btn-blaze px-6 text-lg">
           {finished ? 'Revisit day 1' : started ? `Continue with ${lessonLabel(next).toLowerCase()}` : 'Begin the climb'}

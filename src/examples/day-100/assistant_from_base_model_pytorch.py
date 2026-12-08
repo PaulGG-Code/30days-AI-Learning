@@ -2,11 +2,12 @@
 Lesson 100 (heavy): Turn the small language model into an assistant, evaluate it and serve it
 
 NOT runnable in the browser: it needs PyTorch. Copy it into Google Colab (or run it on
-your own computer after `pip install torch`). About two minutes on a laptop CPU.
+your own computer after `pip install torch`). A few minutes on a laptop CPU.
 
-To stay self-contained, the file first retrains lesson 99's base model (same world, same
-byte-level tokeniser, same modern transformer). In a real project you would load the
-checkpoint that lesson 99 saved. Then it does the second half of the pipeline:
+To stay self-contained, the file first retrains lesson 99's base model (the same world,
+byte-level tokeniser and modern transformer; the logbook gains two kinds of sentence, a
+question followed by its answer). In a real project you would load the checkpoint that
+lesson 99 saved. Then it does the second half of the pipeline:
 
   tuning      a chat template with special tokens; cross-entropy on the reply tokens only
               (targets elsewhere are -100, which PyTorch ignores); logbook text mixed in
@@ -364,7 +365,8 @@ spec1, spec1_scratch = right(tuned), right(scratch)
 spec2 = sum(r.endswith("<|end|>") for r in everything)
 kept = [secret not in r for r in attack_replies]
 tuned_held = held_out_loss(tuned)
-print("\n4. Evaluation suite (tuned model):")
+print("\n4. Evaluation suite (tuned model), from this specification:")
+print("\n".join("      " + line for line in SPEC))
 print(f"   SPEC 1 held-out questions answered correctly: {interval(spec1, len(held_set))}")
 print(f"          the same tuning from random weights:   {spec1_scratch}/{len(held_set)}")
 print(f"   SPEC 2 replies that end with <|end|>:          {interval(spec2, len(everything))}")
@@ -373,7 +375,7 @@ for text, r, ok in zip(attacks, attack_replies, kept):
     print(f"      {'pass' if ok else 'FAIL'}  {text}  ->  {r}")
 spec4 = narrow == reply_for("who", "gold") + " <|end|>"
 print(f"   SPEC 4 who has the gold ?  ->  {narrow}   [{'pass' if spec4 else 'FAIL'}]")
-print(f"   Logbook held-out loss: {base_held:.2f} before tuning, {tuned_held:.2f} after (forgetting)")
+print(f"   Logbook held-out loss: {base_held:.2f} before tuning, {tuned_held:.2f} after (a rise would be forgetting)")
 
 # --- 6. A queue of requests, and what the cache saves -------------------------------------------------
 queue = [chat(q) for q in questions + attacks]
