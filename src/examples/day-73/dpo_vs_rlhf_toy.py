@@ -103,9 +103,13 @@ def dpo_loss(logp_w, logp_l, ref_logp_w, ref_logp_l, beta):
     return -np.log(1 / (1 + np.exp(-margin)))             # -log(sigmoid(margin))
 
 
-def train_dpo(beta, steps=1500, learning_rate=0.3, batch=128, seed=1):
+def train_dpo(beta, steps=1500, batch=128, seed=1):
     r = np.random.default_rng(seed)
     knobs = np.zeros((3, 4))
+    # The gradient below is proportional to beta, and the knobs it must reach to 1 / beta,
+    # so plain gradient descent needs a step of 1 / beta**2 to train every beta equally far.
+    # (Adam, which real training uses, rescales its steps and needs no such care.)
+    learning_rate = 0.3 / beta ** 2
     ref_logp = np.log(start_policy)                        # computed once: the reference is frozen
     losses = []
     for _ in range(steps):
@@ -141,17 +145,24 @@ row("DPO, beta 1", dpo_policy)
 print(f"DPO loss: {dpo_losses[0]:.3f} at the first step (log 2 = 0.693), "
       f"{np.mean(dpo_losses[-100:]):.3f} averaged over the last 100")
 
-print("\nThe leash dial of each method:")
+# DPO trained no reward model, yet it contains one: beta * log(policy / reference).
+implicit_reward = 1.0 * (np.log(dpo_policy) - np.log(start_policy))
+for name, table in (("lesson 72's reward model", reward_table), ("DPO's implicit reward", implicit_reward)):
+    agree = (table[prompts, winners] > table[prompts, losers]).mean()
+    print(f"{name} ranks the preferred reply higher in {agree:.1%} of the triples")
+print(f"Replies generated and scored during training: reward model + RL {1500 * 128:,}, DPO 0")
+
+print("\nThe leash dial of each method (setting 1 is in the table above):")
 print(HEADER)
-for setting in (0.1, 0.3, 1.0, 3.0):
+for setting in (0.1, 0.3, 3.0):
     row(f"reward model + RL, KL weight {setting}", train_rlhf(kl_weight=setting))
-for setting in (0.1, 0.3, 1.0, 3.0):
+for setting in (0.1, 0.3, 3.0):
     row(f"DPO, beta {setting}", train_dpo(beta=setting)[0])
 
-print("\nFive random seeds each (true quality: lowest, highest):")
+print("\nFour random seeds each (true quality: lowest, highest):")
 for name, run in (("reward model + RL, KL weight 1", lambda s: train_rlhf(1.0, seed=s)),
                   ("DPO, beta 1", lambda s: train_dpo(1.0, seed=s)[0])):
-    qualities = [measure(run(s))[0] for s in range(1, 6)]
+    qualities = [measure(run(s))[0] for s in range(1, 5)]
     print(f"    {name:<32} {min(qualities):.3f}, {max(qualities):.3f}")
 
 how_to = int(dpo_policy[1].argmax())

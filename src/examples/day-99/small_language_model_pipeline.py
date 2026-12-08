@@ -8,7 +8,7 @@ Every stage of building a base language model, in order, in one file:
   4. batches     one token stream with end-of-text markers, a held-out split, windows
   5. baselines   uniform guessing and a bigram count model: the two reference points
   6. model       ONE transformer block (attention + feed-forward), gradients by hand
-  7. training    AdamW, warm-up, cosine decay, clipping, held-out evaluation, checkpoint
+  7. training    AdamW, warmup, cosine decay, clipping, held-out evaluation, checkpoint
   8. evaluation  held-out loss and perplexity, samples, and a check of the samples
 The text is generated from a tiny world, so we know every fact the model should learn.
 The browser model has one block, one head, a learned position table and no
@@ -173,12 +173,12 @@ def held_out_loss(p):
     probs = softmax(forward(p, held_x)[0])
     return -np.log(probs[starts // CONTEXT, COLS, held_y]).mean()
 
-# --- 7. Training: AdamW, warm-up, cosine decay, clipping, evaluation, checkpoint ----------
+# --- 7. Training: AdamW, warmup, cosine decay, clipping, evaluation, checkpoint ----------
 WARMUP, PEAK_LR, CLIP, DECAY = 30, 0.03, 0.5, 0.01
 
 def learning_rate(step):
     if step <= WARMUP:
-        return PEAK_LR * step / WARMUP                    # linear warm-up
+        return PEAK_LR * step / WARMUP                    # linear warmup
     progress = (step - WARMUP) / (STEPS - WARMUP)
     return PEAK_LR * (0.05 + 0.95 * 0.5 * (1 + np.cos(np.pi * progress)))   # cosine decay to 5% of peak
 
