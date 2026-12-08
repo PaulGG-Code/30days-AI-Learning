@@ -119,7 +119,7 @@ The calculator also omits a great deal: the people, the data, storage and networ
    Human feedback, if 1 million examples take 15 minutes each: 125 person-years of work (2000 hours a year).
 ```
 
-Ten trillion tokens is about forty thousand gigabytes of plain text, more than one person could read in a hundred thousand years. Storing it is easy. The work is everything lessons 60 and 61 described, at that scale: finding it, establishing the right to use it (**licensing**, and the legal questions around text gathered from the public web, which at the time of writing are unsettled and differ between countries), removing duplicates and junk, filtering, and choosing the mixture. A cleaning rule that is wrong one time in a thousand is wrong across ten billion tokens.
+Ten trillion tokens is about forty thousand gigabytes of plain text, more than one person reading eight hours a day could get through in a hundred thousand years. Storing it is easy. The work is everything lessons 60 and 61 described, at that scale: finding it, establishing the right to use it (**licensing**, and the legal questions around text gathered from the public web, which at the time of writing are unsettled and differ between countries), removing duplicates and junk, filtering, and choosing the mixture. A cleaning rule that is wrong one time in a thousand is wrong across ten billion tokens.
 
 The second kind of data is small in volume and expensive per item: the demonstrations and ratings written by people that turn a text predictor into an assistant (lessons 71 and 72). The last line of the output shows why it is costly. A million examples at a quarter of an hour each is 125 person-years of skilled attention, and for specialised subjects the people must be specialists.
 
