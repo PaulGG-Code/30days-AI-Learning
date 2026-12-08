@@ -44,7 +44,7 @@ def unpatchify(patches):
 
 
 patches = patchify(images)                              # (1797, 16, 4)
-train_patches = patches[train_idx].reshape(-1, PATCH * PATCH)       # 22,400 patches to learn from
+train_patches = patches[train_idx[:500]].reshape(-1, PATCH * PATCH)  # 8,000 patches to learn the codebook from
 
 
 # --- 2. The codebook: k-means ---------------------------------------------------------------
@@ -54,7 +54,7 @@ def nearest_code(points, codebook):
     return distances.argmin(axis=1)
 
 
-def learn_codebook(points, k, seed=0, rounds=15):
+def learn_codebook(points, k, seed=0, rounds=10):
     """k-means: start from k different patches, then repeat: assign every point, move every code."""
     rng = np.random.default_rng(seed)
     distinct = np.unique(points, axis=0)
@@ -83,7 +83,7 @@ def decode(ids, codebook):
 
 codebook = learn_codebook(train_patches, 16)
 tokens = encode(images, codebook)
-print("A codebook of 16 patches (each row is one 2x2 patch, brightness 0..16):")
+print("A codebook of 16 patches (each COLUMN is one 2x2 patch: top-left, top-right, bottom-left, bottom-right):")
 print(np.round(codebook).astype(int).T)
 example = test_idx[0]
 print(f"\nImage {example} (a {labels[example]}) and its reconstruction from 16 token ids:")

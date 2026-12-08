@@ -114,7 +114,7 @@ def base_batch(step):
 
 shapes = {"tok": (V, D_MODEL), "pos": (CONTEXT, D_MODEL), "Wq": (D_MODEL, D_MODEL), "Wk": (D_MODEL, D_MODEL),
           "Wv": (D_MODEL, D_MODEL), "W1": (D_MODEL, D_HIDDEN), "W2": (D_HIDDEN, D_MODEL), "Wout": (D_MODEL, V)}
-base = {n: rng.normal(0, 0.1 if n in ("tok", "pos", "W2") else D_MODEL ** -0.5, s) for n, s in shapes.items()}
+base = {n: rng.normal(0, 0.3 if n in ("tok", "pos", "W2") else D_MODEL ** -0.5, s) for n, s in shapes.items()}
 base_loss = fit(base, base_batch, 250, 0.03)
 print(f"1. Base model: {len(docs)} documents, {len(stream)} tokens, vocabulary {V}, "
       f"{sum(a.size for a in base.values())} parameters, final training loss {base_loss:.2f}")
