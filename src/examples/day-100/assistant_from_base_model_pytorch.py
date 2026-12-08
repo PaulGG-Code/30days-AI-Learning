@@ -55,6 +55,8 @@ def sentence():
         f"who has the {item} ? asked {other} .",
         f"{other} walked to {place} .",
         f"{other} walked from {place} to {place2} .",
+        f"where is the {item} ? it is at {where} .",          # questions followed by their answers,
+        f"who has the {item} ? it is with {who} .",           # as real text contains
     ])
 
 
