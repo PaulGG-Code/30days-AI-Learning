@@ -82,7 +82,7 @@ A cache is an optimisation, and an optimisation must not change the answer. Both
 2. Generate 20 tokens after a prompt of 5 (sampled with a fixed seed, untrained weights)
    without cache: old . apprentice and apprentice old river old ...
    with cache   : old . apprentice and apprentice old river old ...
-   same 20 tokens: True.  Largest difference between the two sets of logits: 1.8e-15
+   same 20 tokens: True.  Largest difference between the two sets of logits: 8.9e-16
 
 3. Work done (both blocks together)
                       token vectors through a block   query-key pairs compared
@@ -180,7 +180,7 @@ C. Attention over 256 positions, computed all at once and in blocks of query pos
           all                   262,144           -
            64                    65,536     0.0e+00
            16                    16,384     0.0e+00
-            1                     1,024     1.0e-15
+            1                     1,024     0.0e+00
 ```
 
 The output is the same, and the full table never exists. This is the idea, in its simplest form, behind the optimised attention routines in modern libraries: they compute exact attention, the same numbers, while arranging the work in small pieces so that the large table is never written to memory and read back. On real hardware, moving data in and out of memory is often what takes the time, so less traffic means more speed. The details belong to the libraries and the hardware (lesson 67). What to remember is that this kind of saving is free of any trade in quality, which windows and shared heads are not.

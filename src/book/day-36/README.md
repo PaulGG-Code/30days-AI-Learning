@@ -27,7 +27,7 @@ The raw pixels run from 0 to 16. Lesson 35 divided them by 16 without much comme
 
 ```text
 1. Input scaling (SGD, learning rate 0.1, 15 epochs)
-   raw pixels 0..16 : train loss 1.702   val loss 1.771   val accuracy 0.410
+   raw pixels 0..16 : train loss 1.703   val loss 1.772   val accuracy 0.410
    scaled to 0..1   : train loss 0.136   val loss 0.198   val accuracy 0.955
 ```
 

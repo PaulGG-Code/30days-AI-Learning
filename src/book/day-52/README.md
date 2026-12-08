@@ -27,7 +27,7 @@ Pick one weight, `W2[0, 0]`, hold the other 42 fixed, and change it a little. Th
 1. Nudge ONE weight, W2[0, 0], and watch the loss
    nudge 0.1     loss changes by -0.01347479   change / nudge = -0.13475
    nudge 0.01    loss changes by -0.00135709   change / nudge = -0.13571
-   nudge 0.001   loss changes by -0.00013580   change / nudge = -0.13581
+   nudge 0.001   loss changes by -0.00013580   change / nudge = -0.13580
    nudge 0.0001  loss changes by -0.00001358   change / nudge = -0.13581
    the ratio settles at the derivative. Backpropagation says -0.13581
 ```

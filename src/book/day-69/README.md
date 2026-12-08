@@ -39,7 +39,7 @@ The example trains this way for 200 steps and, separately, trains one copy on th
 ```text
 1. Data parallelism: 4 workers x 16 examples against 1 machine x 64 examples, 200 steps
    loss on all data: single machine 0.279373, worker 0's copy 0.279373
-   largest weight difference, worker 0 against the single machine: 3.9e-16
+   largest weight difference, worker 0 against the single machine: 2.8e-16
    largest weight difference between any two workers:              0.0e+00
    the model has 384 weights; each step every worker sent 384 numbers (307,200 in total over the run)
 ```

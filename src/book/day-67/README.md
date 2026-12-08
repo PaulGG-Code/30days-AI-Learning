@@ -18,10 +18,10 @@ A matrix multiplication is a very particular kind of work. Each cell of the resu
 ```text
 1. A 64x48 matrix times a 48x32 matrix
    2048 output cells x 48 multiply-adds each = 98,304 multiply-adds
-   computed cell by cell in a random order, largest difference from A @ B: 1.4e-14
+   computed cell by cell in a random order, largest difference from A @ B: 1.1e-14
 ```
 
-Work with this property is called **parallel**: it can be handed to thousands of workers at once and none of them has to wait for another. (The difference of `1.4e-14` is not an error. Adding the same numbers in a different order gives a slightly different rounding, a theme we return to below.)
+Work with this property is called **parallel**: it can be handed to thousands of workers at once and none of them has to wait for another. (The difference of `1.1e-14` is not an error. Adding the same numbers in a different order gives a slightly different rounding, a theme we return to below.)
 
 ## What an accelerator is, and what runs out first
 
@@ -147,7 +147,7 @@ The example trains one small regression five ways. The model is tiny, but the ar
 
 ```text
 5. The same 300 training steps, five ways (final loss as a fraction of the starting loss)
-   32-bit everywhere                             1.8e-13
+   32-bit everywhere                             1.5e-13
    16-bit everywhere                             2.3e-05
    16-bit compute, 32-bit master weights         6.4e-06
    16-bit compute, 32-bit master, loss x 1024    3.4e-08

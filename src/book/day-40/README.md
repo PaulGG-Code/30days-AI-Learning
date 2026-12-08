@@ -169,7 +169,7 @@ The loss moves slowly for the first 25 steps, then falls off a cliff. That shape
   to write answer letter 2, position  7 puts 0.97 of its attention on position 4 ('e')
   to write answer letter 3, position  8 puts 0.99 of its attention on position 3 ('b')
   to write answer letter 4, position  9 puts 1.00 of its attention on position 2 ('f')
-  to write answer letter 5, position 10 puts 0.85 of its attention on position 1 ('a')
+  to write answer letter 5, position 10 puts 0.87 of its attention on position 1 ('a')
   to write answer letter 6, position 11 puts 0.96 of its attention on position 0 ('c')
 ```
 

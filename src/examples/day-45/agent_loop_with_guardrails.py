@@ -137,7 +137,7 @@ def run_agent(task, allowed=None, confirm=None, max_steps=6):
         # searches it for commands, and it records everything that was asked.
         history.append({"tool": name, "args": args, "result": result, "ran": ran})
         AUDIT_LOG.append((task[:24], name, args, "ran" if ran else result.split(":")[0]))
-        shown = ", ".join(f"{k}={str(v)[:30]!r}" for k, v in args.items())
+        shown = ", ".join(f"{k}={(v[:30] if isinstance(v, str) else v)!r}" for k, v in args.items())
         print(f"  step {step}: {name}({shown})\n          -> {result[:76]}")
     print("  STOPPED: step limit reached.")
 

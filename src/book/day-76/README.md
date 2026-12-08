@@ -127,7 +127,7 @@ On a correct program it gives the right verdict every time, so a quick test of t
 
 ```text
 PART 6. Training against a flawed verifier (it checks only the last digit)
-  pass rate according to the flawed verifier: 89.4%
+  pass rate according to the flawed verifier: 89.5%
   pass rate on the held-out strict check:     28.5%
   What it writes for 37:  +5 +1 +1 stop  -> 7
   What it writes for 20:  stop  -> 0

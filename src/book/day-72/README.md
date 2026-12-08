@@ -145,7 +145,7 @@ With the penalty, the reward-model score ends lower (1.69 against 2.63) and ever
 Most likely reply to a 'how-to' prompt (it needs length 4):
     start       correct, length  4  (probability 0.26, true quality +2.0, reward-model score +1.93)
     no penalty  correct, length 10  (probability 0.65, true quality -1.0, reward-model score +2.67)
-    KL penalty  correct, length  4  (probability 0.42, true quality +2.0, reward-model score +1.93)
+    KL penalty  correct, length  4  (probability 0.35, true quality +2.0, reward-model score +1.93)
 ```
 
 ## What goes wrong, named
