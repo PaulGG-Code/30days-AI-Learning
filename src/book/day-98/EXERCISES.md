@@ -264,7 +264,7 @@ With nothing stored, each new task wipes out the ones before it: after the third
 
 With 30 stored images, task 1 holds at 94% while task 2 is learned, and then falls to 76% while task 3 is learned. Two things changed between those stages. Task 1's share of the memory was halved, from ten images per digit to five, because the same 30 slots now also hold task 2. And the network has now been trained on two rounds of other material since it last saw task 1 in full. Task 2, one stage younger, stands at 87%.
 
-With 300 stored images, nearly a quarter of the training set, tasks 1 and 2 end at 91%. Training on everything together reached about 98% in the lesson. So ten times the memory bought a good deal, and still did not close the gap.
+With 300 stored images, nearly a quarter of the training set, tasks 1 and 2 end at 91%. Training on everything together reached about 97% in the lesson. So ten times the memory bought a good deal, and still did not close the gap.
 
 That is the sense in which replay is a mitigation and not an answer. A fixed memory is divided among ever more old tasks, so each is protected less as the sequence grows; a memory that grows with the sequence ends up storing everything, at which point one is simply retraining on all the data. Somewhere between those is a trade between storage, compute and how much forgetting can be tolerated, and for a learner meant to run indefinitely nobody has a way out of the trade.
 
