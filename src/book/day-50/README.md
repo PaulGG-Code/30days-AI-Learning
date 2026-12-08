@@ -212,6 +212,8 @@ For your own first project, choose by these tests:
 
 A finished small project, with a baseline, a model card and an honest test score, teaches more than an ambitious one abandoned at step 4.
 
+And if you want to go further than a first project, the course continues. Part three (Lessons 51 to 70) rebuilds the foundations an expert needs, beginning with the mathematics in Lesson 51. Part four (Lessons 71 to 100) follows a language model from base model to released assistant, and ends with a capstone in which you build one of your own.
+
 ---
 
 *"The summit is one good day; the craft is the checklist that gets you up, and down again, every time."*

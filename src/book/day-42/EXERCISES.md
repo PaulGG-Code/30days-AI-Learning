@@ -130,13 +130,13 @@ Pretrained model on the new task: test error 2.9268
 After LoRA with rank 2:           test error 0.0110
 Trainable numbers: 100 (A: 60, B: 40) instead of 600
 Pretrained weights left untouched: True
-Merged vs. base + adapter, largest difference: 5.3e-15
+Merged vs. base + adapter, largest difference: 4.4e-15
 
 With A and B both starting at zero: test error 2.9268
 Largest entry of A and of B after training: 0.0 0.0
 ```
 
-With a sixth of the weights trainable, the error falls from 2.93 to 0.011, next to the noise floor of 0.01. The pretrained matrix is bit-for-bit the same as before, and folding `B @ A` into it gives the same predictions as applying base and adapter separately: the difference of 5.3e-15 is floating-point rounding.
+With a sixth of the weights trainable, the error falls from 2.93 to 0.011, next to the noise floor of 0.01. The pretrained matrix is bit-for-bit the same as before, and folding `B @ A` into it gives the same predictions as applying base and adapter separately: the difference of 4.4e-15 is floating-point rounding.
 
 TODO 4: with `A` and `B` both zero, nothing is learned at all. The gradient for `B` is `G @ A.T`, which is zero because `A` is zero, and the gradient for `A` is `B.T @ G`, which is zero because `B` is zero. Each matrix can only learn through the other, so two zeros stay zero for ever, however long you train. This is why LoRA starts one of them at zero (so the model starts unchanged) and the other at small random values (so there is something to learn through).
 

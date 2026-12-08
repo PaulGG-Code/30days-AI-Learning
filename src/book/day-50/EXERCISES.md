@@ -114,7 +114,7 @@ failures in training: 158 (7.5%)
 Baseline 'never fails': accuracy 0.925, caught 0 of 158 failures, 0 false alarms, cost 3160
 
 Model at threshold 0.5 (cross-validated): caught 26 of 158 failures, 19 false alarms, cost 2659
-Model at threshold 0.06 (cross-validated): caught 139 of 158 failures, 518 false alarms, cost 898
+Model at threshold 0.06 (cross-validated): caught 139 of 158 failures, 517 false alarms, cost 897
 Chosen threshold: 0.06
 
 Test set at threshold 0.06: caught 56 of 68 failures, 243 false alarms, cost 483

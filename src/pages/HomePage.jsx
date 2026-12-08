@@ -5,7 +5,9 @@ import SiteHeader from '@/components/SiteHeader'
 import RouteProfile from '@/components/RouteProfile'
 import ScrollFilm from '@/components/ScrollFilm'
 import CodeBlock from '@/components/CodeBlock'
-import { coreWeeks, deepStages, getLesson, dayPath, lessonLabel, TOTAL_DAYS } from '@/data/course'
+import { courseParts, stageColor, getLesson, dayPath, lessonLabel, TOTAL_DAYS } from '@/data/course'
+
+const partWords = { 1: 'one', 2: 'two', 3: 'three', 4: 'four' }
 import { useProgress } from '@/lib/progress'
 
 const dayOneProgram = `def simple_ai_program(input_data):
@@ -33,7 +35,11 @@ const questions = [
   },
   {
     q: 'How long does a day take?',
-    a: 'In part one, each lesson is a 5 to 12 minute read, and the four exercises that follow take another 20 to 40 minutes if you do them all. The part two lessons are longer and go deeper; give each one an evening.',
+    a: 'In part one, each lesson is a 5 to 12 minute read, and the four exercises that follow take another 20 to 40 minutes if you do them all. The lessons after day 30 are longer and go deeper; give each one an evening.',
+  },
+  {
+    q: 'Will I be able to build a model like the large assistants?',
+    a: 'You will understand every stage of how one is built, and you will have built a small working version of each: a tokeniser, a transformer, a training run, instruction tuning, evaluation and serving. What no course can give you is the computing power, data and people a frontier model takes. Lesson 97 works out that gap honestly, and what one person can still do.',
   },
   {
     q: 'What do I need to install?',
@@ -61,15 +67,15 @@ export default function HomePage() {
       label: 'Start',
       kicker: 'A free AI course',
       title: 'From “What is AI?” to your own model',
-      body: 'Fifty lessons, each with exercises and Python you run in your browser. Start with one a day. No experience needed.',
-      tags: ['50 lessons', '200 exercises', 'Nothing to install'],
+      body: `${TOTAL_DAYS} lessons, each with exercises and Python you run in your browser. Start with one a day. No experience needed.`,
+      tags: [`${TOTAL_DAYS} lessons`, `${TOTAL_DAYS * 4} exercises`, 'Nothing to install'],
       actions: (
         <>
           <Link to={dayPath(next ?? 1)} className="btn btn-solid px-6 text-lg">
             {startLabel}
           </Link>
           <a href="#route" className="btn btn-quiet px-6 text-lg">
-            See all 50 lessons
+            See all {TOTAL_DAYS} lessons
           </a>
         </>
       ),
@@ -103,7 +109,7 @@ export default function HomePage() {
       scroll: 1.8,
       kicker: 'Weeks 4 and 5, days 22 to 30',
       title: 'Agents, ethics, and a model of your own',
-      body: 'Multi-agent systems and responsible AI, then a model you build and deploy yourself. Past the summit, twenty deeper lessons take you into building neural networks and language models from scratch.',
+      body: 'Multi-agent systems and responsible AI, then a model you build and deploy yourself. Past the summit, the later parts go on to building neural networks and language models from scratch, and end with an assistant you train, test and serve yourself.',
       actions: (
         <Link to={dayPath(next ?? 1)} className="btn btn-blaze px-6 text-lg">
           {finished ? 'Revisit day 1' : started ? `Continue with ${lessonLabel(next).toLowerCase()}` : 'Begin the climb'}
@@ -127,92 +133,57 @@ export default function HomePage() {
 
         <section id="route" className="mx-auto mt-20 max-w-[84rem] px-4 sm:mt-28 sm:px-8">
           <h2 className="display text-[clamp(2rem,4.5vw,3.25rem)]">The route, lesson by lesson</h2>
-          <p className="mt-4 max-w-[40rem] font-body text-lg leading-relaxed text-ink-soft">
-            Part one is the thirty-day route: one short lesson a day, from the first idea to a model you deploy.
-          </p>
-          <div className="mt-8 border-t border-ink">
-            {coreWeeks.map((week) => {
-              const doneCount = week.days.filter(isDone).length
-              return (
-                <div key={week.id} className="grid gap-x-12 gap-y-4 border-b border-line py-8 md:grid-cols-[20rem_1fr]">
-                  <div>
-                    <h3 className="flex items-center gap-2.5 text-xl font-bold">
-                      <span className="h-3.5 w-3.5 rounded-full" style={{ background: `var(--color-week-${week.id})` }} />
-                      {week.label}
-                    </h3>
-                    <p className="mt-1 text-lg font-semibold leading-snug">{week.title}</p>
-                    <p className="mt-2 max-w-[28rem] text-ink-soft">{week.blurb}</p>
-                    {doneCount > 0 && (
-                      <p className="mt-3 text-sm font-semibold text-blaze">
-                        {doneCount} of {week.days.length} done
-                      </p>
-                    )}
-                  </div>
-                  <ol className="grid content-start gap-x-8 sm:grid-cols-2">
-                    {week.days.map((day) => (
-                      <li key={day}>
-                        <Link to={dayPath(day)} className="group flex items-start gap-3 rounded-lg py-2 leading-snug">
-                          <span
-                            className={`mt-px flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums ${
-                              isDone(day) ? 'bg-blaze text-paper' : 'border border-ink/40'
-                            }`}
-                          >
-                            {isDone(day) ? <Check className="h-3.5 w-3.5" strokeWidth={3} aria-label={`${lessonLabel(day)}, done`} /> : day}
-                          </span>
-                          <span className="underline-offset-4 group-hover:underline">{getLesson(day).title}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )
-            })}
-          </div>
-
-          <h3 className="display mt-16 text-[clamp(1.75rem,3.5vw,2.5rem)]">Part two: going deeper</h3>
-          <p className="mt-4 max-w-[40rem] font-body text-lg leading-relaxed text-ink-soft">
-            Twenty longer lessons for after the route, or alongside it. This is where you build models yourself: a neural
-            network in plain numpy, a small language model, and the systems around them.
-          </p>
-          <div className="mt-8 border-t border-ink">
-            {deepStages.map((week) => {
-              const doneCount = week.days.filter(isDone).length
-              return (
-                <div key={week.id} className="grid gap-x-12 gap-y-4 border-b border-line py-8 md:grid-cols-[20rem_1fr]">
-                  <div>
-                    <h3 className="flex items-center gap-2.5 text-xl font-bold">
-                      <span className="h-3.5 w-3.5 rounded-full" style={{ background: `var(--color-week-${week.id})` }} />
-                      {week.label}
-                    </h3>
-                    <p className="mt-1 text-lg font-semibold leading-snug">{week.title}</p>
-                    <p className="mt-2 max-w-[28rem] text-ink-soft">{week.blurb}</p>
-                    <p className="mt-2 max-w-[28rem] text-sm text-ink-soft">{week.after}</p>
-                    {doneCount > 0 && (
-                      <p className="mt-3 text-sm font-semibold text-blaze">
-                        {doneCount} of {week.days.length} done
-                      </p>
-                    )}
-                  </div>
-                  <ol className="grid content-start gap-x-8 sm:grid-cols-2">
-                    {week.days.map((day) => (
-                      <li key={day}>
-                        <Link to={dayPath(day)} className="group flex items-start gap-3 rounded-lg py-2 leading-snug">
-                          <span
-                            className={`mt-px flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums ${
-                              isDone(day) ? 'bg-blaze text-paper' : 'border border-ink/40'
-                            }`}
-                          >
-                            {isDone(day) ? <Check className="h-3.5 w-3.5" strokeWidth={3} aria-label={`${lessonLabel(day)}, done`} /> : day}
-                          </span>
-                          <span className="underline-offset-4 group-hover:underline">{getLesson(day).title}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )
-            })}
-          </div>
+          {courseParts.map((part, i) => (
+            <div key={part.id} className={i === 0 ? 'mt-4' : 'mt-16'}>
+              {i > 0 && (
+                <h3 className="display text-[clamp(1.75rem,3.5vw,2.5rem)]">
+                  Part {partWords[part.id]}: {part.title.toLowerCase()}
+                </h3>
+              )}
+              <p className="mt-4 max-w-[40rem] font-body text-lg leading-relaxed text-ink-soft">
+                {i === 0 ? `Part one is the thirty-day route: ${part.blurb.charAt(0).toLowerCase()}${part.blurb.slice(1)}` : part.blurb}
+              </p>
+              <div className="mt-8 border-t border-ink">
+                {part.stages.map((week) => {
+                  const doneCount = week.days.filter(isDone).length
+                  return (
+                    <div key={week.id} className="grid gap-x-12 gap-y-4 border-b border-line py-8 md:grid-cols-[20rem_1fr]">
+                      <div>
+                        <h4 className="flex items-center gap-2.5 text-xl font-bold">
+                          <span className="h-3.5 w-3.5 rounded-full" style={{ background: stageColor(week.id) }} />
+                          {week.label}
+                        </h4>
+                        <p className="mt-1 text-lg font-semibold leading-snug">{week.title}</p>
+                        <p className="mt-2 max-w-[28rem] text-ink-soft">{week.blurb}</p>
+                        {week.after && <p className="mt-2 max-w-[28rem] text-sm text-ink-soft">{week.after}</p>}
+                        {doneCount > 0 && (
+                          <p className="mt-3 text-sm font-semibold text-blaze">
+                            {doneCount} of {week.days.length} done
+                          </p>
+                        )}
+                      </div>
+                      <ol className="grid content-start gap-x-8 sm:grid-cols-2">
+                        {week.days.map((day) => (
+                          <li key={day}>
+                            <Link to={dayPath(day)} className="group flex items-start gap-3 rounded-lg py-2 leading-snug">
+                              <span
+                                className={`mt-px flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-bold tabular-nums ${
+                                  day > 99 ? 'text-[0.625rem]' : 'text-xs'
+                                } ${isDone(day) ? 'bg-blaze text-paper' : 'border border-ink/40'}`}
+                              >
+                                {isDone(day) ? <Check className="h-3.5 w-3.5" strokeWidth={3} aria-label={`${lessonLabel(day)}, done`} /> : day}
+                              </span>
+                              <span className="underline-offset-4 group-hover:underline">{getLesson(day).title}</span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
         </section>
 
         <section className="mx-auto mt-20 grid max-w-[84rem] gap-x-16 gap-y-8 px-4 sm:mt-28 sm:px-8 lg:grid-cols-2">

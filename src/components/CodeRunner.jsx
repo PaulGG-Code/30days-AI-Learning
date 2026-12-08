@@ -5,7 +5,7 @@ const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.25.1/full/'
 // Libraries with no browser build: code that imports them has to run elsewhere.
 const NOT_IN_BROWSER = [
   'tensorflow', 'keras', 'torch', 'torchvision', 'transformers', 'datasets', 'evaluate', 'openai',
-  'peft', 'accelerate', 'bitsandbytes', 'tiktoken', 'sentence_transformers', 'diffusers', 'anthropic',
+  'peft', 'accelerate', 'bitsandbytes', 'tiktoken', 'tokenizers', 'sentence_transformers', 'diffusers', 'anthropic',
   'xgboost', 'lightgbm', 'gymnasium', 'gym',
   // these need downloads or network access the browser sandbox doesn't give Python
   'nltk', 'gensim', 'wordcloud', 'requests',
@@ -36,6 +36,19 @@ builtins.input = _input
 
 // Charts: draw off-screen, and turn every plt.show() into "hand the figure to
 // the page", so plots appear under the output in the order they were shown.
+// Libraries stay loaded between runs, so display settings one file changed would
+// leak into the next file run on the same page. Put them back first.
+const RESET_SHIM = `
+import sys
+if "numpy" in sys.modules:
+    sys.modules["numpy"].set_printoptions(
+        edgeitems=3, infstr="inf", linewidth=75, nanstr="nan", precision=8,
+        suppress=False, threshold=1000, formatter=None, sign="-", floatmode="maxprec",
+    )
+if "pandas" in sys.modules:
+    sys.modules["pandas"].reset_option("^display")
+`
+
 const PLOT_SHIM = `
 import os
 os.environ["MPLBACKEND"] = "Agg"
@@ -171,6 +184,7 @@ export default function CodeRunner({ files, initialFile }) {
       if (id !== runId.current) return
       setStatus('running')
       await py.runPythonAsync(INPUT_SHIM)
+      await py.runPythonAsync(RESET_SHIM)
       if (plots) await py.runPythonAsync(PLOT_SHIM)
       await py.runPythonAsync(code, { globals: scope })
       if (id !== runId.current) return

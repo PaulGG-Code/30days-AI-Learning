@@ -100,6 +100,8 @@ The thirty-day route ends today, but the guide does not. Part two of this course
 *   **Stage 4, building with language models (Lessons 43 to 46):** retrieval over your own documents, evals, tools and agent safety, and how image and audio generators work.
 *   **Stage 5, from model to practice (Lessons 47 to 50):** explaining what a model learned, forecasting, recommender systems, and a capstone that takes one model from question to shipped.
 
+Beyond those, parts three and four (Lessons 51 to 100) go on from using models to building one. Part three covers the mathematics underneath, deep learning engineering, tokenisers and training data, the modern transformer, and training at scale. Part four follows a language model from base model to released assistant: instruction tuning and learning from preferences, reasoning and tools, fast and cheap serving, images and sound, looking inside a network, safety and evaluation, the craft of research, and a two-part capstone in which you build, train, tune and serve your own small language model.
+
 If the self-check above showed gaps, close them first. If it did not, pick the stage that matches what you want to build and start there.
 
 ## The Explorer’s Final Charge: Embrace the Journey
