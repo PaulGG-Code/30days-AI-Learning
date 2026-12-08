@@ -60,11 +60,12 @@ def learn_codebook(points, k, seed=0, rounds=15):
     distinct = np.unique(points, axis=0)
     codebook = distinct[rng.permutation(len(distinct))[:k]].astype(float)
     for _ in range(rounds):
-        ids = nearest_code(points, codebook)
-        for code in range(k):
-            members = points[ids == code]
-            if len(members):                            # a code nobody chose stays where it is
-                codebook[code] = members.mean(axis=0)
+        ids = nearest_code(points, codebook).astype(int)
+        chosen = np.bincount(ids, minlength=k)          # how many points picked each code
+        sums = np.stack([np.bincount(ids, weights=points[:, j], minlength=k)
+                         for j in range(points.shape[1])], axis=1)
+        means = sums / np.maximum(chosen, 1)[:, None]
+        codebook = np.where(chosen[:, None] > 0, means, codebook)   # a code nobody chose stays put
     return codebook
 
 
@@ -111,9 +112,9 @@ original_bits = 64 * np.log2(17)                        # 64 pixels, 17 brightne
 print(f"\nOriginal image: 64 pixels x log2(17) bits = {original_bits:.0f} bits")
 print("codebook   bits per   total   smaller   error per pixel   digit accuracy   codes")
 print("  size K     token     bits      by       (0..16 scale)    from ids alone    used")
-sizes, errors, accuracies = (2, 4, 8, 16, 32, 64, 128, 256), [], []
+sizes, errors, accuracies, books = (2, 4, 8, 16, 32, 64, 128, 256), [], [], {}
 for k in sizes:
-    book = learn_codebook(train_patches, k)
+    book = books[k] = learn_codebook(train_patches, k)
     ids = encode(images, book)
     error = np.sqrt(((decode(ids[test_idx], book) - images[test_idx]) ** 2).mean())
     log_p = fit_counts(ids[train_idx], labels[train_idx], k)
@@ -144,7 +145,7 @@ for column, i in enumerate(test_idx[:6]):
     axes[0, column].imshow(images[i], cmap="gray_r")
     axes[0, column].set_title("original" if column == 0 else "")
     for row, k in enumerate((4, 16, 64), start=1):
-        book = learn_codebook(train_patches, k)
+        book = books[k]
         axes[row, column].imshow(decode(encode(images[i:i + 1], book), book)[0], cmap="gray_r")
         axes[row, column].set_title(f"K = {k}: {16 * int(np.log2(k))} bits" if column == 0 else "")
 for ax in axes.ravel():
