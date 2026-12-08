@@ -40,7 +40,7 @@ Column `i` of `W` is four numbers: the direction that feature `i` is written to 
 The gradients are hand-written, so, following Lesson 57, the example checks them numerically before trusting anything else:
 
 ```text
-Gradient check, toy model:          3.1e-09
+Gradient check, toy model:          6.5e-10
 Gradient check, sparse autoencoder: 6.0e-09
 ```
 

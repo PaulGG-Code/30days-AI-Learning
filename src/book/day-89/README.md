@@ -24,7 +24,7 @@ The input is six letters followed by a pointer, and the answer is the letter the
 
 We know the structure of this task completely. The answer depends on exactly one of the six letters, the pointer says which, and the other five are irrelevant. Whatever the trained model does inside, a correct account of it must agree with that.
 
-The model is Lesson 40's attention layer with one change: it has three heads instead of one, each with its own query, key and value matrices, and each adding its output to the vector at the last position. Only the last position (the pointer) has to produce an answer. It reaches 100.0% accuracy on 1,000 new sequences.
+The model is Lesson 40's attention layer with one change: it has three heads instead of one, each with its own query, key and value matrices, and each adding its output to the vector at the last position. Only the last position (the pointer) has to produce an answer. It reaches 100.0% accuracy on 1,000 new sequences. (How a trained model shares the work among its heads depends on its random starting weights. This starting seed was chosen, after trying a few, because the result is instructive; with another seed the heads divide the work differently, and the methods below apply in the same way.)
 
 The one piece of new machinery is a hook. The forward pass names three of its intermediate values, and lets the caller replace any of them on the way through:
 
