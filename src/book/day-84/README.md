@@ -60,7 +60,7 @@ The gradient is short, because the cross-entropy part is the familiar "probabili
 Two more lines carry it back through the scaling to length 1, and the example checks all of it against finite differences before training:
 
 ```text
-Gradient check: largest relative difference = 8.9e-09
+Gradient check: largest relative difference = 2.1e-08
 ```
 
 ## Training, and how to read the loss
